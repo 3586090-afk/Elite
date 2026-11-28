@@ -83,7 +83,9 @@ crates/elite_core/tests/data/galaxy0_expected.rs          # 256 TT54-твист�
 crates/elite_core/tests/data/galaxy0_systems_expected.rs # 256 систем по номеру системы
 crates/elite_core/tests/data/market_expected.rs          # QQ23 + 11 случаев цен/наличия
 crates/elite_app/                       # консольный отчёт ядра
-crates/elite_tools/                     # утилита dump-galaxy0
+crates/elite_tools/src/lib.rs           # формат строки дампа: dump_line / dump_galaxy0
+crates/elite_tools/src/main.rs          # CLI dump-galaxy0
+crates/elite_tools/tests/dump_galaxy0.rs# проверка 256 строк дампа
 docs/tasks/T01_numeric_core.md          # спека T01
 docs/tasks/T02_market.md                # спека T02
 docs/tests/galaxy0_and_rng_expected.json# эталонные значения для чтения человеком
