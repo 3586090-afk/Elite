@@ -221,7 +221,7 @@ use elite_core::{math, rng::Rng, universe::{Seeds, GALAXY0_SEEDS, LAVE_X, LAVE_Y
 ### 2.9 Корень проекта
 
 - `.gitignore`: `/target`, `**/*.rs.bk`, `/docs/tests/*.tmp`
-- `README.md` (русский): что это, как собрать и запустить (`cargo run -p elite_app`, `cargo run -p elite_tools -- dump-galaxy0`, `cargo test --workspace`), источник истины (эталонный репозиторий), статус этапа, и явная пометка, что `git` в системе не установлен, поэтому история версий не ведётся.
+- `README.md` (русский): что это, как собрать и запустить (`cargo run -p elite_app`, `cargo run -p elite_tools -- dump-galaxy0`, `cargo test --workspace`), источник истины (эталонный репозиторий), статус этапа. Git: локально используется портативный MinGit, репозиторий `https://github.com/3586090-afk/Elite`. `docs/source_map.json` не публикуется.
 
 ---
 

@@ -14,7 +14,9 @@ web-scaffold `elite-rush/` игнорируется.
 
 - rustc/cargo 1.99.1, stable MSVC; `cargo build`/link работают.
 - `rustfmt`, `clippy` доступны.
-- **`git` не установлен**; `beebasm`/эмулятор не проверены.
+- **`git` CLI нет в PATH**, но есть портативный MinGit
+  (`_setup\mingit\cmd\git.exe`); репозиторий:
+  https://github.com/3586090-afk/Elite. `beebasm`/эмулятор не проверены.
 - Windows PowerShell 5.1 есть, `pwsh` нет. Приёмка T01 запускается:
   `powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T01_VERIFY.ps1"`.
 
