@@ -1,0 +1,10 @@
+[workspace]
+members = ["crates/elite_core", "crates/elite_app", "crates/elite_tools"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.lints.rust]
+unsafe_code = "deny"

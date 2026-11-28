@@ -1,0 +1,4670 @@
+{
+ "_provenance": "Derived independently in Python from the 6502 instruction sequence in library/common/main/subroutine/{dornd,tt54,tt24}.asm. NOT produced by the Rust port under test.",
+ "_reference": "markmoxon elite-source-code-library (read-only)",
+ "dornd_seed": [
+  73,
+  83,
+  120,
+  108
+ ],
+ "galaxy0_systems": [
+  {
+   "index": 0,
+   "seeds": [
+    23114,
+    584,
+    46931
+   ],
+   "x": 2,
+   "y": 90,
+   "economy": 2,
+   "government": 1,
+   "tech": 8,
+   "population": 36,
+   "productivity": 11520
+  },
+  {
+   "index": 1,
+   "seeds": [
+    584,
+    46931,
+    5093
+   ],
+   "x": 183,
+   "y": 2,
+   "economy": 2,
+   "government": 2,
+   "tech": 9,
+   "population": 41,
+   "productivity": 15744
+  },
+  {
+   "index": 2,
+   "seeds": [
+    46931,
+    5093,
+    52608
+   ],
+   "x": 19,
+   "y": 183,
+   "economy": 7,
+   "government": 4,
+   "tech": 5,
+   "population": 32,
+   "productivity": 6144
+  },
+  {
+   "index": 3,
+   "seeds": [
+    5093,
+    52608,
+    39096
+   ],
+   "x": 205,
+   "y": 19,
+   "economy": 3,
+   "government": 0,
+   "tech": 5,
+   "population": 24,
+   "productivity": 5376
+  },
+  {
+   "index": 4,
+   "seeds": [
+    52608,
+    39096,
+    31261
+   ],
+   "x": 152,
+   "y": 205,
+   "economy": 5,
+   "government": 7,
+   "tech": 6,
+   "population": 37,
+   "productivity": 16280
+  },
+  {
+   "index": 5,
+   "seeds": [
+    39096,
+    31261,
+    57429
+   ],
+   "x": 122,
+   "y": 152,
+   "economy": 0,
+   "government": 3,
+   "tech": 11,
+   "population": 48,
+   "productivity": 26880
+  },
+  {
+   "index": 6,
+   "seeds": [
+    31261,
+    57429,
+    62250
+   ],
+   "x": 224,
+   "y": 122,
+   "economy": 2,
+   "government": 2,
+   "tech": 6,
+   "population": 29,
+   "productivity": 11136
+  },
+  {
+   "index": 7,
+   "seeds": [
+    57429,
+    62250,
+    19868
+   ],
+   "x": 243,
+   "y": 224,
+   "economy": 0,
+   "government": 5,
+   "tech": 13,
+   "population": 58,
+   "productivity": 41760
+  },
+  {
+   "index": 8,
+   "seeds": [
+    62250,
+    19868,
+    8475
+   ],
+   "x": 77,
+   "y": 243,
+   "economy": 3,
+   "government": 3,
+   "tech": 7,
+   "population": 35,
+   "productivity": 13720
+  },
+  {
+   "index": 9,
+   "seeds": [
+    19868,
+    8475,
+    25057
+   ],
+   "x": 33,
+   "y": 77,
+   "economy": 5,
+   "government": 3,
+   "tech": 5,
+   "population": 29,
+   "productivity": 8120
+  },
+  {
+   "index": 10,
+   "seeds": [
+    8475,
+    25057,
+    53400
+   ],
+   "x": 97,
+   "y": 33,
+   "economy": 1,
+   "government": 4,
+   "tech": 9,
+   "population": 42,
+   "productivity": 24192
+  },
+  {
+   "index": 11,
+   "seeds": [
+    25057,
+    53400,
+    21396
+   ],
+   "x": 208,
+   "y": 97,
+   "economy": 1,
+   "government": 3,
+   "tech": 8,
+   "population": 37,
+   "productivity": 18648
+  },
+  {
+   "index": 12,
+   "seeds": [
+    53400,
+    21396,
+    34317
+   ],
+   "x": 83,
+   "y": 208,
+   "economy": 0,
+   "government": 2,
+   "tech": 11,
+   "population": 47,
+   "productivity": 22560
+  },
+  {
+   "index": 13,
+   "seeds": [
+    21396,
+    34317,
+    43577
+   ],
+   "x": 134,
+   "y": 83,
+   "economy": 3,
+   "government": 1,
+   "tech": 7,
+   "population": 33,
+   "productivity": 9240
+  },
+  {
+   "index": 14,
+   "seeds": [
+    34317,
+    43577,
+    33754
+   ],
+   "x": 170,
+   "y": 134,
+   "economy": 6,
+   "government": 7,
+   "tech": 7,
+   "population": 42,
+   "productivity": 14784
+  },
+  {
+   "index": 15,
+   "seeds": [
+    43577,
+    33754,
+    46112
+   ],
+   "x": 131,
+   "y": 170,
+   "economy": 2,
+   "government": 3,
+   "tech": 10,
+   "population": 46,
+   "productivity": 20608
+  },
+  {
+   "index": 16,
+   "seeds": [
+    33754,
+    46112,
+    57907
+   ],
+   "x": 180,
+   "y": 131,
+   "economy": 3,
+   "government": 4,
+   "tech": 6,
+   "population": 32,
+   "productivity": 14336
+  },
+  {
+   "index": 17,
+   "seeds": [
+    46112,
+    57907,
+    6701
+   ],
+   "x": 226,
+   "y": 180,
+   "economy": 4,
+   "government": 6,
+   "tech": 8,
+   "population": 43,
+   "productivity": 20640
+  },
+  {
+   "index": 18,
+   "seeds": [
+    57907,
+    6701,
+    45184
+   ],
+   "x": 26,
+   "y": 226,
+   "economy": 2,
+   "government": 5,
+   "tech": 10,
+   "population": 48,
+   "productivity": 27648
+  },
+  {
+   "index": 19,
+   "seeds": [
+    6701,
+    45184,
+    44256
+   ],
+   "x": 176,
+   "y": 26,
+   "economy": 2,
+   "government": 0,
+   "tech": 5,
+   "population": 23,
+   "productivity": 5888
+  },
+  {
+   "index": 20,
+   "seeds": [
+    45184,
+    44256,
+    30605
+   ],
+   "x": 172,
+   "y": 176,
+   "economy": 0,
+   "government": 4,
+   "tech": 9,
+   "population": 41,
+   "productivity": 26240
+  },
+  {
+   "index": 21,
+   "seeds": [
+    44256,
+    30605,
+    54509
+   ],
+   "x": 119,
+   "y": 172,
+   "economy": 6,
+   "government": 1,
+   "tech": 5,
+   "population": 28,
+   "productivity": 4480
+  },
+  {
+   "index": 22,
+   "seeds": [
+    30605,
+    54509,
+    63834
+   ],
+   "x": 212,
+   "y": 119,
+   "economy": 7,
+   "government": 5,
+   "tech": 3,
+   "population": 25,
+   "productivity": 5400
+  },
+  {
+   "index": 23,
+   "seeds": [
+    54509,
+    63834,
+    17876
+   ],
+   "x": 249,
+   "y": 212,
+   "economy": 4,
+   "government": 3,
+   "tech": 6,
+   "population": 32,
+   "productivity": 10752
+  },
+  {
+   "index": 24,
+   "seeds": [
+    63834,
+    17876,
+    5147
+   ],
+   "x": 69,
+   "y": 249,
+   "economy": 1,
+   "government": 2,
+   "tech": 8,
+   "population": 36,
+   "productivity": 15552
+  },
+  {
+   "index": 25,
+   "seeds": [
+    17876,
+    5147,
+    21321
+   ],
+   "x": 20,
+   "y": 69,
+   "economy": 5,
+   "government": 3,
+   "tech": 4,
+   "population": 25,
+   "productivity": 7000
+  },
+  {
+   "index": 26,
+   "seeds": [
+    5147,
+    21321,
+    44344
+   ],
+   "x": 83,
+   "y": 20,
+   "economy": 6,
+   "government": 1,
+   "tech": 5,
+   "population": 28,
+   "productivity": 4480
+  },
+  {
+   "index": 27,
+   "seeds": [
+    21321,
+    44344,
+    5276
+   ],
+   "x": 173,
+   "y": 83,
+   "economy": 3,
+   "government": 7,
+   "tech": 9,
+   "population": 47,
+   "productivity": 28952
+  },
+  {
+   "index": 28,
+   "seeds": [
+    44344,
+    5276,
+    5405
+   ],
+   "x": 20,
+   "y": 173,
+   "economy": 5,
+   "government": 3,
+   "tech": 4,
+   "population": 25,
+   "productivity": 7000
+  },
+  {
+   "index": 29,
+   "seeds": [
+    5276,
+    5405,
+    55025
+   ],
+   "x": 21,
+   "y": 20,
+   "economy": 4,
+   "government": 3,
+   "tech": 6,
+   "population": 32,
+   "productivity": 10752
+  },
+  {
+   "index": 30,
+   "seeds": [
+    5405,
+    55025,
+    170
+   ],
+   "x": 214,
+   "y": 21,
+   "economy": 5,
+   "government": 6,
+   "tech": 7,
+   "population": 40,
+   "productivity": 16000
+  },
+  {
+   "index": 31,
+   "seeds": [
+    55025,
+    170,
+    60600
+   ],
+   "x": 0,
+   "y": 214,
+   "economy": 6,
+   "government": 5,
+   "tech": 4,
+   "population": 28,
+   "productivity": 8064
+  },
+  {
+   "index": 32,
+   "seeds": [
+    170,
+    60600,
+    50259
+   ],
+   "x": 236,
+   "y": 0,
+   "economy": 0,
+   "government": 7,
+   "tech": 11,
+   "population": 52,
+   "productivity": 45760
+  },
+  {
+   "index": 33,
+   "seeds": [
+    60600,
+    50259,
+    45493
+   ],
+   "x": 196,
+   "y": 236,
+   "economy": 4,
+   "government": 2,
+   "tech": 4,
+   "population": 23,
+   "productivity": 6624
+  },
+  {
+   "index": 34,
+   "seeds": [
+    50259,
+    45493,
+    25280
+   ],
+   "x": 177,
+   "y": 196,
+   "economy": 4,
+   "government": 6,
+   "tech": 7,
+   "population": 39,
+   "productivity": 18720
+  },
+  {
+   "index": 35,
+   "seeds": [
+    45493,
+    25280,
+    55496
+   ],
+   "x": 98,
+   "y": 177,
+   "economy": 3,
+   "government": 0,
+   "tech": 6,
+   "population": 28,
+   "productivity": 6272
+  },
+  {
+   "index": 36,
+   "seeds": [
+    25280,
+    55496,
+    60733
+   ],
+   "x": 216,
+   "y": 98,
+   "economy": 2,
+   "government": 1,
+   "tech": 6,
+   "population": 28,
+   "productivity": 8960
+  },
+  {
+   "index": 37,
+   "seeds": [
+    55496,
+    60733,
+    10437
+   ],
+   "x": 237,
+   "y": 216,
+   "economy": 0,
+   "government": 7,
+   "tech": 12,
+   "population": 56,
+   "productivity": 49280
+  },
+  {
+   "index": 38,
+   "seeds": [
+    60733,
+    10437,
+    61130
+   ],
+   "x": 40,
+   "y": 237,
+   "economy": 7,
+   "government": 0,
+   "tech": 0,
+   "population": 8,
+   "productivity": 768
+  },
+  {
+   "index": 39,
+   "seeds": [
+    10437,
+    61130,
+    1228
+   ],
+   "x": 238,
+   "y": 40,
+   "economy": 2,
+   "government": 1,
+   "tech": 8,
+   "population": 36,
+   "productivity": 11520
+  },
+  {
+   "index": 40,
+   "seeds": [
+    61130,
+    1228,
+    7259
+   ],
+   "x": 4,
+   "y": 238,
+   "economy": 6,
+   "government": 1,
+   "tech": 2,
+   "population": 16,
+   "productivity": 2560
+  },
+  {
+   "index": 41,
+   "seeds": [
+    1228,
+    7259,
+    4081
+   ],
+   "x": 28,
+   "y": 4,
+   "economy": 4,
+   "government": 3,
+   "tech": 5,
+   "population": 28,
+   "productivity": 9408
+  },
+  {
+   "index": 42,
+   "seeds": [
+    7259,
+    4081,
+    12568
+   ],
+   "x": 15,
+   "y": 28,
+   "economy": 4,
+   "government": 6,
+   "tech": 9,
+   "population": 47,
+   "productivity": 22560
+  },
+  {
+   "index": 43,
+   "seeds": [
+    4081,
+    12568,
+    23908
+   ],
+   "x": 49,
+   "y": 15,
+   "economy": 7,
+   "government": 3,
+   "tech": 3,
+   "population": 23,
+   "productivity": 3864
+  },
+  {
+   "index": 44,
+   "seeds": [
+    12568,
+    23908,
+    40557
+   ],
+   "x": 93,
+   "y": 49,
+   "economy": 1,
+   "government": 4,
+   "tech": 9,
+   "population": 42,
+   "productivity": 24192
+  },
+  {
+   "index": 45,
+   "seeds": [
+    23908,
+    40557,
+    11497
+   ],
+   "x": 158,
+   "y": 93,
+   "economy": 5,
+   "government": 5,
+   "tech": 7,
+   "population": 39,
+   "productivity": 14040
+  },
+  {
+   "index": 46,
+   "seeds": [
+    40557,
+    11497,
+    10426
+   ],
+   "x": 44,
+   "y": 158,
+   "economy": 6,
+   "government": 5,
+   "tech": 4,
+   "population": 28,
+   "productivity": 8064
+  },
+  {
+   "index": 47,
+   "seeds": [
+    11497,
+    10426,
+    62480
+   ],
+   "x": 40,
+   "y": 44,
+   "economy": 4,
+   "government": 7,
+   "tech": 7,
+   "population": 40,
+   "productivity": 21120
+  },
+  {
+   "index": 48,
+   "seeds": [
+    10426,
+    62480,
+    18867
+   ],
+   "x": 244,
+   "y": 40,
+   "economy": 0,
+   "government": 2,
+   "tech": 8,
+   "population": 35,
+   "productivity": 16800
+  },
+  {
+   "index": 49,
+   "seeds": [
+    62480,
+    18867,
+    26237
+   ],
+   "x": 73,
+   "y": 244,
+   "economy": 4,
+   "government": 6,
+   "tech": 7,
+   "population": 39,
+   "productivity": 18720
+  },
+  {
+   "index": 50,
+   "seeds": [
+    18867,
+    26237,
+    42048
+   ],
+   "x": 102,
+   "y": 73,
+   "economy": 1,
+   "government": 7,
+   "tech": 12,
+   "population": 57,
+   "productivity": 45144
+  },
+  {
+   "index": 51,
+   "seeds": [
+    26237,
+    42048,
+    21616
+   ],
+   "x": 164,
+   "y": 102,
+   "economy": 6,
+   "government": 0,
+   "tech": 1,
+   "population": 11,
+   "productivity": 1408
+  },
+  {
+   "index": 52,
+   "seeds": [
+    42048,
+    21616,
+    24365
+   ],
+   "x": 84,
+   "y": 164,
+   "economy": 4,
+   "government": 6,
+   "tech": 6,
+   "population": 35,
+   "productivity": 16800
+  },
+  {
+   "index": 53,
+   "seeds": [
+    21616,
+    24365,
+    22493
+   ],
+   "x": 95,
+   "y": 84,
+   "economy": 4,
+   "government": 5,
+   "tech": 9,
+   "population": 46,
+   "productivity": 19872
+  },
+  {
+   "index": 54,
+   "seeds": [
+    24365,
+    22493,
+    2938
+   ],
+   "x": 87,
+   "y": 95,
+   "economy": 7,
+   "government": 3,
+   "tech": 5,
+   "population": 31,
+   "productivity": 5208
+  },
+  {
+   "index": 55,
+   "seeds": [
+    22493,
+    2938,
+    49796
+   ],
+   "x": 11,
+   "y": 87,
+   "economy": 7,
+   "government": 7,
+   "tech": 7,
+   "population": 43,
+   "productivity": 11352
+  },
+  {
+   "index": 56,
+   "seeds": [
+    2938,
+    49796,
+    9691
+   ],
+   "x": 194,
+   "y": 11,
+   "economy": 3,
+   "government": 0,
+   "tech": 6,
+   "population": 28,
+   "productivity": 6272
+  },
+  {
+   "index": 57,
+   "seeds": [
+    49796,
+    9691,
+    62425
+   ],
+   "x": 37,
+   "y": 194,
+   "economy": 2,
+   "government": 3,
+   "tech": 8,
+   "population": 38,
+   "productivity": 17024
+  },
+  {
+   "index": 58,
+   "seeds": [
+    9691,
+    62425,
+    56376
+   ],
+   "x": 243,
+   "y": 37,
+   "economy": 5,
+   "government": 3,
+   "tech": 7,
+   "population": 37,
+   "productivity": 10360
+  },
+  {
+   "index": 59,
+   "seeds": [
+    62425,
+    56376,
+    62956
+   ],
+   "x": 220,
+   "y": 243,
+   "economy": 3,
+   "government": 7,
+   "tech": 8,
+   "population": 43,
+   "productivity": 26488
+  },
+  {
+   "index": 60,
+   "seeds": [
+    56376,
+    62956,
+    50685
+   ],
+   "x": 245,
+   "y": 220,
+   "economy": 4,
+   "government": 5,
+   "tech": 7,
+   "population": 38,
+   "productivity": 16416
+  },
+  {
+   "index": 61,
+   "seeds": [
+    62956,
+    50685,
+    38945
+   ],
+   "x": 197,
+   "y": 245,
+   "economy": 5,
+   "government": 7,
+   "tech": 7,
+   "population": 41,
+   "productivity": 18040
+  },
+  {
+   "index": 62,
+   "seeds": [
+    50685,
+    38945,
+    21514
+   ],
+   "x": 152,
+   "y": 197,
+   "economy": 5,
+   "government": 4,
+   "tech": 4,
+   "population": 26,
+   "productivity": 8320
+  },
+  {
+   "index": 63,
+   "seeds": [
+    38945,
+    21514,
+    45608
+   ],
+   "x": 84,
+   "y": 152,
+   "economy": 2,
+   "government": 1,
+   "tech": 6,
+   "population": 28,
+   "productivity": 8960
+  },
+  {
+   "index": 64,
+   "seeds": [
+    21514,
+    45608,
+    40531
+   ],
+   "x": 178,
+   "y": 84,
+   "economy": 4,
+   "government": 5,
+   "tech": 8,
+   "population": 42,
+   "productivity": 18144
+  },
+  {
+   "index": 65,
+   "seeds": [
+    45608,
+    40531,
+    42117
+   ],
+   "x": 158,
+   "y": 178,
+   "economy": 2,
+   "government": 2,
+   "tech": 8,
+   "population": 37,
+   "productivity": 14208
+  },
+  {
+   "index": 66,
+   "seeds": [
+    40531,
+    42117,
+    62720
+   ],
+   "x": 164,
+   "y": 158,
+   "economy": 6,
+   "government": 0,
+   "tech": 1,
+   "population": 11,
+   "productivity": 1408
+  },
+  {
+   "index": 67,
+   "seeds": [
+    42117,
+    62720,
+    14296
+   ],
+   "x": 245,
+   "y": 164,
+   "economy": 6,
+   "government": 0,
+   "tech": 2,
+   "population": 15,
+   "productivity": 1920
+  },
+  {
+   "index": 68,
+   "seeds": [
+    62720,
+    14296,
+    53597
+   ],
+   "x": 55,
+   "y": 245,
+   "economy": 5,
+   "government": 3,
+   "tech": 7,
+   "population": 37,
+   "productivity": 10360
+  },
+  {
+   "index": 69,
+   "seeds": [
+    14296,
+    53597,
+    65077
+   ],
+   "x": 209,
+   "y": 55,
+   "economy": 7,
+   "government": 3,
+   "tech": 3,
+   "population": 23,
+   "productivity": 3864
+  },
+  {
+   "index": 70,
+   "seeds": [
+    53597,
+    65077,
+    1898
+   ],
+   "x": 254,
+   "y": 209,
+   "economy": 1,
+   "government": 6,
+   "tech": 11,
+   "population": 52,
+   "productivity": 37440
+  },
+  {
+   "index": 71,
+   "seeds": [
+    65077,
+    1898,
+    55036
+   ],
+   "x": 7,
+   "y": 254,
+   "economy": 6,
+   "government": 5,
+   "tech": 7,
+   "population": 40,
+   "productivity": 11520
+  },
+  {
+   "index": 72,
+   "seeds": [
+    1898,
+    55036,
+    56475
+   ],
+   "x": 214,
+   "y": 7,
+   "economy": 7,
+   "government": 7,
+   "tech": 6,
+   "population": 39,
+   "productivity": 10296
+  },
+  {
+   "index": 73,
+   "seeds": [
+    55036,
+    56475,
+    47873
+   ],
+   "x": 220,
+   "y": 214,
+   "economy": 6,
+   "government": 3,
+   "tech": 3,
+   "population": 22,
+   "productivity": 4928
+  },
+  {
+   "index": 74,
+   "seeds": [
+    56475,
+    47873,
+    28312
+   ],
+   "x": 187,
+   "y": 220,
+   "economy": 6,
+   "government": 0,
+   "tech": 4,
+   "population": 23,
+   "productivity": 2944
+  },
+  {
+   "index": 75,
+   "seeds": [
+    47873,
+    28312,
+    1588
+   ],
+   "x": 110,
+   "y": 187,
+   "economy": 3,
+   "government": 3,
+   "tech": 8,
+   "population": 39,
+   "productivity": 15288
+  },
+  {
+   "index": 76,
+   "seeds": [
+    28312,
+    1588,
+    12237
+   ],
+   "x": 6,
+   "y": 110,
+   "economy": 6,
+   "government": 6,
+   "tech": 6,
+   "population": 37,
+   "productivity": 11840
+  },
+  {
+   "index": 77,
+   "seeds": [
+    1588,
+    12237,
+    42137
+   ],
+   "x": 47,
+   "y": 6,
+   "economy": 6,
+   "government": 1,
+   "tech": 5,
+   "population": 28,
+   "productivity": 4480
+  },
+  {
+   "index": 78,
+   "seeds": [
+    12237,
+    42137,
+    55962
+   ],
+   "x": 164,
+   "y": 47,
+   "economy": 7,
+   "government": 3,
+   "tech": 2,
+   "population": 19,
+   "productivity": 3192
+  },
+  {
+   "index": 79,
+   "seeds": [
+    42137,
+    55962,
+    44800
+   ],
+   "x": 218,
+   "y": 164,
+   "economy": 4,
+   "government": 3,
+   "tech": 7,
+   "population": 36,
+   "productivity": 12096
+  },
+  {
+   "index": 80,
+   "seeds": [
+    55962,
+    44800,
+    11827
+   ],
+   "x": 175,
+   "y": 218,
+   "economy": 2,
+   "government": 0,
+   "tech": 8,
+   "population": 35,
+   "productivity": 8960
+  },
+  {
+   "index": 81,
+   "seeds": [
+    44800,
+    11827,
+    47053
+   ],
+   "x": 46,
+   "y": 175,
+   "economy": 7,
+   "government": 6,
+   "tech": 5,
+   "population": 34,
+   "productivity": 8160
+  },
+  {
+   "index": 82,
+   "seeds": [
+    11827,
+    47053,
+    38144
+   ],
+   "x": 183,
+   "y": 46,
+   "economy": 6,
+   "government": 1,
+   "tech": 5,
+   "population": 28,
+   "productivity": 4480
+  },
+  {
+   "index": 83,
+   "seeds": [
+    47053,
+    38144,
+    31488
+   ],
+   "x": 149,
+   "y": 183,
+   "economy": 7,
+   "government": 0,
+   "tech": 1,
+   "population": 12,
+   "productivity": 1152
+  },
+  {
+   "index": 84,
+   "seeds": [
+    38144,
+    31488,
+    51149
+   ],
+   "x": 123,
+   "y": 149,
+   "economy": 7,
+   "government": 0,
+   "tech": 3,
+   "population": 20,
+   "productivity": 1920
+  },
+  {
+   "index": 85,
+   "seeds": [
+    31488,
+    51149,
+    55245
+   ],
+   "x": 199,
+   "y": 123,
+   "economy": 3,
+   "government": 1,
+   "tech": 8,
+   "population": 37,
+   "productivity": 10360
+  },
+  {
+   "index": 86,
+   "seeds": [
+    51149,
+    55245,
+    6810
+   ],
+   "x": 215,
+   "y": 199,
+   "economy": 7,
+   "government": 1,
+   "tech": 4,
+   "population": 25,
+   "productivity": 3000
+  },
+  {
+   "index": 87,
+   "seeds": [
+    55245,
+    6810,
+    47668
+   ],
+   "x": 26,
+   "y": 215,
+   "economy": 7,
+   "government": 3,
+   "tech": 4,
+   "population": 27,
+   "productivity": 4536
+  },
+  {
+   "index": 88,
+   "seeds": [
+    6810,
+    47668,
+    44187
+   ],
+   "x": 186,
+   "y": 26,
+   "economy": 2,
+   "government": 6,
+   "tech": 10,
+   "population": 49,
+   "productivity": 31360
+  },
+  {
+   "index": 89,
+   "seeds": [
+    47668,
+    44187,
+    33129
+   ],
+   "x": 172,
+   "y": 186,
+   "economy": 2,
+   "government": 3,
+   "tech": 7,
+   "population": 34,
+   "productivity": 15232
+  },
+  {
+   "index": 90,
+   "seeds": [
+    44187,
+    33129,
+    59448
+   ],
+   "x": 129,
+   "y": 172,
+   "economy": 4,
+   "government": 5,
+   "tech": 7,
+   "population": 38,
+   "productivity": 16416
+  },
+  {
+   "index": 91,
+   "seeds": [
+    33129,
+    59448,
+    5692
+   ],
+   "x": 232,
+   "y": 129,
+   "economy": 1,
+   "government": 7,
+   "tech": 10,
+   "population": 49,
+   "productivity": 38808
+  },
+  {
+   "index": 92,
+   "seeds": [
+    59448,
+    5692,
+    32733
+   ],
+   "x": 22,
+   "y": 232,
+   "economy": 0,
+   "government": 7,
+   "tech": 13,
+   "population": 60,
+   "productivity": 52800
+  },
+  {
+   "index": 93,
+   "seeds": [
+    5692,
+    32733,
+    32337
+   ],
+   "x": 127,
+   "y": 22,
+   "economy": 6,
+   "government": 3,
+   "tech": 6,
+   "population": 34,
+   "productivity": 7616
+  },
+  {
+   "index": 94,
+   "seeds": [
+    32733,
+    32337,
+    5226
+   ],
+   "x": 126,
+   "y": 127,
+   "economy": 7,
+   "government": 2,
+   "tech": 3,
+   "population": 22,
+   "productivity": 3168
+  },
+  {
+   "index": 95,
+   "seeds": [
+    32337,
+    5226,
+    4760
+   ],
+   "x": 20,
+   "y": 126,
+   "economy": 6,
+   "government": 5,
+   "tech": 4,
+   "population": 28,
+   "productivity": 8064
+  },
+  {
+   "index": 96,
+   "seeds": [
+    5226,
+    4760,
+    42323
+   ],
+   "x": 18,
+   "y": 20,
+   "economy": 4,
+   "government": 3,
+   "tech": 7,
+   "population": 36,
+   "productivity": 12096
+  },
+  {
+   "index": 97,
+   "seeds": [
+    4760,
+    42323,
+    52309
+   ],
+   "x": 165,
+   "y": 18,
+   "economy": 2,
+   "government": 2,
+   "tech": 7,
+   "population": 33,
+   "productivity": 12672
+  },
+  {
+   "index": 98,
+   "seeds": [
+    42323,
+    52309,
+    33856
+   ],
+   "x": 204,
+   "y": 165,
+   "economy": 5,
+   "government": 2,
+   "tech": 3,
+   "population": 20,
+   "productivity": 4800
+  },
+  {
+   "index": 99,
+   "seeds": [
+    52309,
+    33856,
+    62952
+   ],
+   "x": 132,
+   "y": 204,
+   "economy": 6,
+   "government": 0,
+   "tech": 1,
+   "population": 11,
+   "productivity": 1408
+  },
+  {
+   "index": 100,
+   "seeds": [
+    33856,
+    62952,
+    18045
+   ],
+   "x": 245,
+   "y": 132,
+   "economy": 4,
+   "government": 5,
+   "tech": 7,
+   "population": 38,
+   "productivity": 16416
+  },
+  {
+   "index": 101,
+   "seeds": [
+    62952,
+    18045,
+    49317
+   ],
+   "x": 70,
+   "y": 245,
+   "economy": 5,
+   "government": 7,
+   "tech": 8,
+   "population": 45,
+   "productivity": 19800
+  },
+  {
+   "index": 102,
+   "seeds": [
+    18045,
+    49317,
+    64778
+   ],
+   "x": 192,
+   "y": 70,
+   "economy": 6,
+   "government": 4,
+   "tech": 3,
+   "population": 23,
+   "productivity": 5888
+  },
+  {
+   "index": 103,
+   "seeds": [
+    49317,
+    64778,
+    1068
+   ],
+   "x": 253,
+   "y": 192,
+   "economy": 2,
+   "government": 1,
+   "tech": 7,
+   "population": 32,
+   "productivity": 10240
+  },
+  {
+   "index": 104,
+   "seeds": [
+    64778,
+    1068,
+    49627
+   ],
+   "x": 4,
+   "y": 253,
+   "economy": 5,
+   "government": 5,
+   "tech": 5,
+   "population": 31,
+   "productivity": 11160
+  },
+  {
+   "index": 105,
+   "seeds": [
+    1068,
+    49627,
+    49937
+   ],
+   "x": 193,
+   "y": 4,
+   "economy": 4,
+   "government": 3,
+   "tech": 6,
+   "population": 32,
+   "productivity": 10752
+  },
+  {
+   "index": 106,
+   "seeds": [
+    49627,
+    49937,
+    35096
+   ],
+   "x": 195,
+   "y": 193,
+   "economy": 1,
+   "government": 2,
+   "tech": 10,
+   "population": 44,
+   "productivity": 19008
+  },
+  {
+   "index": 107,
+   "seeds": [
+    49937,
+    35096,
+    3588
+   ],
+   "x": 137,
+   "y": 195,
+   "economy": 3,
+   "government": 3,
+   "tech": 7,
+   "population": 35,
+   "productivity": 13720
+  },
+  {
+   "index": 108,
+   "seeds": [
+    35096,
+    3588,
+    23085
+   ],
+   "x": 14,
+   "y": 137,
+   "economy": 3,
+   "government": 0,
+   "tech": 6,
+   "population": 28,
+   "productivity": 6272
+  },
+  {
+   "index": 109,
+   "seeds": [
+    3588,
+    23085,
+    61769
+   ],
+   "x": 90,
+   "y": 14,
+   "economy": 6,
+   "government": 5,
+   "tech": 6,
+   "population": 36,
+   "productivity": 10368
+  },
+  {
+   "index": 110,
+   "seeds": [
+    23085,
+    61769,
+    22906
+   ],
+   "x": 241,
+   "y": 90,
+   "economy": 2,
+   "government": 1,
+   "tech": 7,
+   "population": 32,
+   "productivity": 10240
+  },
+  {
+   "index": 111,
+   "seeds": [
+    61769,
+    22906,
+    42224
+   ],
+   "x": 89,
+   "y": 241,
+   "economy": 1,
+   "government": 7,
+   "tech": 11,
+   "population": 53,
+   "productivity": 41976
+  },
+  {
+   "index": 112,
+   "seeds": [
+    22906,
+    42224,
+    61363
+   ],
+   "x": 164,
+   "y": 89,
+   "economy": 1,
+   "government": 6,
+   "tech": 9,
+   "population": 44,
+   "productivity": 31680
+  },
+  {
+   "index": 113,
+   "seeds": [
+    42224,
+    61363,
+    60957
+   ],
+   "x": 239,
+   "y": 164,
+   "economy": 4,
+   "government": 6,
+   "tech": 9,
+   "population": 47,
+   "productivity": 22560
+  },
+  {
+   "index": 114,
+   "seeds": [
+    61363,
+    60957,
+    33472
+   ],
+   "x": 238,
+   "y": 239,
+   "economy": 7,
+   "government": 3,
+   "tech": 4,
+   "population": 27,
+   "productivity": 4536
+  },
+  {
+   "index": 115,
+   "seeds": [
+    60957,
+    33472,
+    24720
+   ],
+   "x": 130,
+   "y": 238,
+   "economy": 6,
+   "government": 0,
+   "tech": 3,
+   "population": 19,
+   "productivity": 2432
+  },
+  {
+   "index": 116,
+   "seeds": [
+    33472,
+    24720,
+    53613
+   ],
+   "x": 96,
+   "y": 130,
+   "economy": 2,
+   "government": 2,
+   "tech": 6,
+   "population": 29,
+   "productivity": 11136
+  },
+  {
+   "index": 117,
+   "seeds": [
+    24720,
+    53613,
+    46269
+   ],
+   "x": 209,
+   "y": 96,
+   "economy": 0,
+   "government": 5,
+   "tech": 11,
+   "population": 50,
+   "productivity": 36000
+  },
+  {
+   "index": 118,
+   "seeds": [
+    53613,
+    46269,
+    59066
+   ],
+   "x": 180,
+   "y": 209,
+   "economy": 1,
+   "government": 7,
+   "tech": 10,
+   "population": 49,
+   "productivity": 38808
+  },
+  {
+   "index": 119,
+   "seeds": [
+    46269,
+    59066,
+    27876
+   ],
+   "x": 230,
+   "y": 180,
+   "economy": 4,
+   "government": 7,
+   "tech": 9,
+   "population": 48,
+   "productivity": 25344
+  },
+  {
+   "index": 120,
+   "seeds": [
+    59066,
+    27876,
+    2139
+   ],
+   "x": 108,
+   "y": 230,
+   "economy": 6,
+   "government": 4,
+   "tech": 3,
+   "population": 23,
+   "productivity": 5888
+  },
+  {
+   "index": 121,
+   "seeds": [
+    27876,
+    2139,
+    23545
+   ],
+   "x": 8,
+   "y": 108,
+   "economy": 4,
+   "government": 3,
+   "tech": 5,
+   "population": 28,
+   "productivity": 9408
+  },
+  {
+   "index": 122,
+   "seeds": [
+    2139,
+    23545,
+    53560
+   ],
+   "x": 91,
+   "y": 8,
+   "economy": 0,
+   "government": 7,
+   "tech": 14,
+   "population": 64,
+   "productivity": 56320
+  },
+  {
+   "index": 123,
+   "seeds": [
+    23545,
+    53560,
+    13708
+   ],
+   "x": 209,
+   "y": 91,
+   "economy": 3,
+   "government": 7,
+   "tech": 9,
+   "population": 47,
+   "productivity": 28952
+  },
+  {
+   "index": 124,
+   "seeds": [
+    53560,
+    13708,
+    25277
+   ],
+   "x": 53,
+   "y": 209,
+   "economy": 3,
+   "government": 1,
+   "tech": 6,
+   "population": 29,
+   "productivity": 8120
+  },
+  {
+   "index": 125,
+   "seeds": [
+    13708,
+    25277,
+    27009
+   ],
+   "x": 98,
+   "y": 53,
+   "economy": 5,
+   "government": 7,
+   "tech": 8,
+   "population": 45,
+   "productivity": 19800
+  },
+  {
+   "index": 126,
+   "seeds": [
+    25277,
+    27009,
+    458
+   ],
+   "x": 105,
+   "y": 98,
+   "economy": 2,
+   "government": 0,
+   "tech": 6,
+   "population": 27,
+   "productivity": 6912
+  },
+  {
+   "index": 127,
+   "seeds": [
+    27009,
+    458,
+    52744
+   ],
+   "x": 1,
+   "y": 105,
+   "economy": 3,
+   "government": 1,
+   "tech": 6,
+   "population": 29,
+   "productivity": 8120
+  },
+  {
+   "index": 128,
+   "seeds": [
+    458,
+    52744,
+    14675
+   ],
+   "x": 206,
+   "y": 1,
+   "economy": 3,
+   "government": 1,
+   "tech": 7,
+   "population": 33,
+   "productivity": 9240
+  },
+  {
+   "index": 129,
+   "seeds": [
+    52744,
+    14675,
+    2341
+   ],
+   "x": 57,
+   "y": 206,
+   "economy": 6,
+   "government": 2,
+   "tech": 3,
+   "population": 21,
+   "productivity": 4032
+  },
+  {
+   "index": 130,
+   "seeds": [
+    14675,
+    2341,
+    4224
+   ],
+   "x": 9,
+   "y": 57,
+   "economy": 1,
+   "government": 4,
+   "tech": 9,
+   "population": 42,
+   "productivity": 24192
+  },
+  {
+   "index": 131,
+   "seeds": [
+    2341,
+    4224,
+    21240
+   ],
+   "x": 16,
+   "y": 9,
+   "economy": 3,
+   "government": 0,
+   "tech": 4,
+   "population": 20,
+   "productivity": 4480
+  },
+  {
+   "index": 132,
+   "seeds": [
+    4224,
+    21240,
+    27805
+   ],
+   "x": 82,
+   "y": 16,
+   "economy": 0,
+   "government": 7,
+   "tech": 13,
+   "population": 60,
+   "productivity": 52800
+  },
+  {
+   "index": 133,
+   "seeds": [
+    21240,
+    27805,
+    53269
+   ],
+   "x": 108,
+   "y": 82,
+   "economy": 2,
+   "government": 3,
+   "tech": 7,
+   "population": 34,
+   "productivity": 15232
+  },
+  {
+   "index": 134,
+   "seeds": [
+    27805,
+    53269,
+    36778
+   ],
+   "x": 208,
+   "y": 108,
+   "economy": 4,
+   "government": 2,
+   "tech": 4,
+   "population": 23,
+   "productivity": 6624
+  },
+  {
+   "index": 135,
+   "seeds": [
+    53269,
+    36778,
+    52316
+   ],
+   "x": 143,
+   "y": 208,
+   "economy": 0,
+   "government": 5,
+   "tech": 13,
+   "population": 58,
+   "productivity": 41760
+  },
+  {
+   "index": 136,
+   "seeds": [
+    36778,
+    52316,
+    11291
+   ],
+   "x": 204,
+   "y": 143,
+   "economy": 7,
+   "government": 3,
+   "tech": 2,
+   "population": 19,
+   "productivity": 3192
+  },
+  {
+   "index": 137,
+   "seeds": [
+    52316,
+    11291,
+    34849
+   ],
+   "x": 44,
+   "y": 204,
+   "economy": 4,
+   "government": 3,
+   "tech": 5,
+   "population": 28,
+   "productivity": 9408
+  },
+  {
+   "index": 138,
+   "seeds": [
+    11291,
+    34849,
+    32920
+   ],
+   "x": 136,
+   "y": 44,
+   "economy": 4,
+   "government": 4,
+   "tech": 5,
+   "population": 29,
+   "productivity": 11136
+  },
+  {
+   "index": 139,
+   "seeds": [
+    34849,
+    32920,
+    13524
+   ],
+   "x": 128,
+   "y": 136,
+   "economy": 0,
+   "government": 3,
+   "tech": 9,
+   "population": 40,
+   "productivity": 22400
+  },
+  {
+   "index": 140,
+   "seeds": [
+    32920,
+    13524,
+    15757
+   ],
+   "x": 52,
+   "y": 128,
+   "economy": 0,
+   "government": 2,
+   "tech": 8,
+   "population": 35,
+   "productivity": 16800
+  },
+  {
+   "index": 141,
+   "seeds": [
+    13524,
+    15757,
+    62201
+   ],
+   "x": 61,
+   "y": 52,
+   "economy": 6,
+   "government": 1,
+   "tech": 3,
+   "population": 20,
+   "productivity": 3200
+  },
+  {
+   "index": 142,
+   "seeds": [
+    15757,
+    62201,
+    25946
+   ],
+   "x": 242,
+   "y": 61,
+   "economy": 5,
+   "government": 7,
+   "tech": 8,
+   "population": 45,
+   "productivity": 19800
+  },
+  {
+   "index": 143,
+   "seeds": [
+    62201,
+    25946,
+    38368
+   ],
+   "x": 101,
+   "y": 242,
+   "economy": 2,
+   "government": 3,
+   "tech": 8,
+   "population": 38,
+   "productivity": 17024
+  },
+  {
+   "index": 144,
+   "seeds": [
+    25946,
+    38368,
+    60979
+   ],
+   "x": 149,
+   "y": 101,
+   "economy": 5,
+   "government": 4,
+   "tech": 5,
+   "population": 30,
+   "productivity": 9600
+  },
+  {
+   "index": 145,
+   "seeds": [
+    38368,
+    60979,
+    59757
+   ],
+   "x": 238,
+   "y": 149,
+   "economy": 5,
+   "government": 6,
+   "tech": 7,
+   "population": 40,
+   "productivity": 16000
+  },
+  {
+   "index": 146,
+   "seeds": [
+    60979,
+    59757,
+    28032
+   ],
+   "x": 233,
+   "y": 238,
+   "economy": 6,
+   "government": 5,
+   "tech": 5,
+   "population": 32,
+   "productivity": 9216
+  },
+  {
+   "index": 147,
+   "seeds": [
+    59757,
+    28032,
+    17696
+   ],
+   "x": 109,
+   "y": 233,
+   "economy": 3,
+   "government": 0,
+   "tech": 5,
+   "population": 24,
+   "productivity": 5376
+  },
+  {
+   "index": 148,
+   "seeds": [
+    28032,
+    17696,
+    39949
+   ],
+   "x": 69,
+   "y": 109,
+   "economy": 5,
+   "government": 4,
+   "tech": 5,
+   "population": 30,
+   "productivity": 9600
+  },
+  {
+   "index": 149,
+   "seeds": [
+    17696,
+    39949,
+    20141
+   ],
+   "x": 156,
+   "y": 69,
+   "economy": 7,
+   "government": 1,
+   "tech": 1,
+   "population": 13,
+   "productivity": 1560
+  },
+  {
+   "index": 150,
+   "seeds": [
+    39949,
+    20141,
+    12250
+   ],
+   "x": 78,
+   "y": 156,
+   "economy": 4,
+   "government": 5,
+   "tech": 8,
+   "population": 42,
+   "productivity": 18144
+  },
+  {
+   "index": 151,
+   "seeds": [
+    20141,
+    12250,
+    6804
+   ],
+   "x": 47,
+   "y": 78,
+   "economy": 6,
+   "government": 3,
+   "tech": 6,
+   "population": 34,
+   "productivity": 7616
+  },
+  {
+   "index": 152,
+   "seeds": [
+    12250,
+    6804,
+    39195
+   ],
+   "x": 26,
+   "y": 47,
+   "economy": 7,
+   "government": 2,
+   "tech": 3,
+   "population": 22,
+   "productivity": 3168
+  },
+  {
+   "index": 153,
+   "seeds": [
+    6804,
+    39195,
+    58249
+   ],
+   "x": 153,
+   "y": 26,
+   "economy": 2,
+   "government": 3,
+   "tech": 8,
+   "population": 38,
+   "productivity": 17024
+  },
+  {
+   "index": 154,
+   "seeds": [
+    39195,
+    58249,
+    38712
+   ],
+   "x": 227,
+   "y": 153,
+   "economy": 3,
+   "government": 1,
+   "tech": 8,
+   "population": 37,
+   "productivity": 10360
+  },
+  {
+   "index": 155,
+   "seeds": [
+    58249,
+    38712,
+    5084
+   ],
+   "x": 151,
+   "y": 227,
+   "economy": 3,
+   "government": 7,
+   "tech": 11,
+   "population": 55,
+   "productivity": 33880
+  },
+  {
+   "index": 156,
+   "seeds": [
+    38712,
+    5084,
+    36509
+   ],
+   "x": 19,
+   "y": 151,
+   "economy": 7,
+   "government": 3,
+   "tech": 5,
+   "population": 31,
+   "productivity": 5208
+  },
+  {
+   "index": 157,
+   "seeds": [
+    5084,
+    36509,
+    14769
+   ],
+   "x": 142,
+   "y": 19,
+   "economy": 3,
+   "government": 3,
+   "tech": 8,
+   "population": 39,
+   "productivity": 15288
+  },
+  {
+   "index": 158,
+   "seeds": [
+    36509,
+    14769,
+    56362
+   ],
+   "x": 57,
+   "y": 142,
+   "economy": 6,
+   "government": 6,
+   "tech": 5,
+   "population": 33,
+   "productivity": 10560
+  },
+  {
+   "index": 159,
+   "seeds": [
+    14769,
+    56362,
+    42104
+   ],
+   "x": 220,
+   "y": 57,
+   "economy": 1,
+   "government": 5,
+   "tech": 9,
+   "population": 43,
+   "productivity": 27864
+  },
+  {
+   "index": 160,
+   "seeds": [
+    56362,
+    42104,
+    47699
+   ],
+   "x": 164,
+   "y": 220,
+   "economy": 4,
+   "government": 7,
+   "tech": 7,
+   "population": 40,
+   "productivity": 21120
+  },
+  {
+   "index": 161,
+   "seeds": [
+    42104,
+    47699,
+    15093
+   ],
+   "x": 186,
+   "y": 164,
+   "economy": 4,
+   "government": 2,
+   "tech": 6,
+   "population": 31,
+   "productivity": 8928
+  },
+  {
+   "index": 162,
+   "seeds": [
+    47699,
+    15093,
+    39360
+   ],
+   "x": 58,
+   "y": 186,
+   "economy": 2,
+   "government": 6,
+   "tech": 10,
+   "population": 49,
+   "productivity": 31360
+  },
+  {
+   "index": 163,
+   "seeds": [
+    15093,
+    39360,
+    36616
+   ],
+   "x": 153,
+   "y": 58,
+   "economy": 2,
+   "government": 0,
+   "tech": 6,
+   "population": 27,
+   "productivity": 6912
+  },
+  {
+   "index": 164,
+   "seeds": [
+    39360,
+    36616,
+    25533
+   ],
+   "x": 143,
+   "y": 153,
+   "economy": 3,
+   "government": 1,
+   "tech": 8,
+   "population": 37,
+   "productivity": 10360
+  },
+  {
+   "index": 165,
+   "seeds": [
+    36616,
+    25533,
+    35973
+   ],
+   "x": 99,
+   "y": 143,
+   "economy": 7,
+   "government": 7,
+   "tech": 7,
+   "population": 43,
+   "productivity": 11352
+  },
+  {
+   "index": 166,
+   "seeds": [
+    25533,
+    35973,
+    32586
+   ],
+   "x": 140,
+   "y": 99,
+   "economy": 3,
+   "government": 0,
+   "tech": 4,
+   "population": 20,
+   "productivity": 4480
+  },
+  {
+   "index": 167,
+   "seeds": [
+    35973,
+    32586,
+    28556
+   ],
+   "x": 127,
+   "y": 140,
+   "economy": 6,
+   "government": 1,
+   "tech": 5,
+   "population": 28,
+   "productivity": 4480
+  },
+  {
+   "index": 168,
+   "seeds": [
+    32586,
+    28556,
+    31579
+   ],
+   "x": 111,
+   "y": 127,
+   "economy": 7,
+   "government": 1,
+   "tech": 4,
+   "population": 25,
+   "productivity": 3000
+  },
+  {
+   "index": 169,
+   "seeds": [
+    28556,
+    31579,
+    27185
+   ],
+   "x": 123,
+   "y": 111,
+   "economy": 7,
+   "government": 3,
+   "tech": 5,
+   "population": 31,
+   "productivity": 5208
+  },
+  {
+   "index": 170,
+   "seeds": [
+    31579,
+    27185,
+    21784
+   ],
+   "x": 106,
+   "y": 123,
+   "economy": 3,
+   "government": 6,
+   "tech": 9,
+   "population": 46,
+   "productivity": 25760
+  },
+  {
+   "index": 171,
+   "seeds": [
+    27185,
+    21784,
+    15012
+   ],
+   "x": 85,
+   "y": 106,
+   "economy": 2,
+   "government": 3,
+   "tech": 8,
+   "population": 38,
+   "productivity": 17024
+  },
+  {
+   "index": 172,
+   "seeds": [
+    21784,
+    15012,
+    63981
+   ],
+   "x": 58,
+   "y": 85,
+   "economy": 5,
+   "government": 4,
+   "tech": 6,
+   "population": 34,
+   "productivity": 10880
+  },
+  {
+   "index": 173,
+   "seeds": [
+    15012,
+    63981,
+    35241
+   ],
+   "x": 249,
+   "y": 58,
+   "economy": 2,
+   "government": 5,
+   "tech": 9,
+   "population": 44,
+   "productivity": 25344
+  },
+  {
+   "index": 174,
+   "seeds": [
+    63981,
+    35241,
+    48698
+   ],
+   "x": 137,
+   "y": 249,
+   "economy": 1,
+   "government": 5,
+   "tech": 10,
+   "population": 47,
+   "productivity": 30456
+  },
+  {
+   "index": 175,
+   "seeds": [
+    35241,
+    48698,
+    16848
+   ],
+   "x": 190,
+   "y": 137,
+   "economy": 1,
+   "government": 7,
+   "tech": 12,
+   "population": 57,
+   "productivity": 45144
+  },
+  {
+   "index": 176,
+   "seeds": [
+    48698,
+    16848,
+    35251
+   ],
+   "x": 65,
+   "y": 190,
+   "economy": 6,
+   "government": 2,
+   "tech": 3,
+   "population": 21,
+   "productivity": 4032
+  },
+  {
+   "index": 177,
+   "seeds": [
+    16848,
+    35251,
+    35261
+   ],
+   "x": 137,
+   "y": 65,
+   "economy": 1,
+   "government": 6,
+   "tech": 10,
+   "population": 48,
+   "productivity": 34560
+  },
+  {
+   "index": 178,
+   "seeds": [
+    35251,
+    35261,
+    21824
+   ],
+   "x": 137,
+   "y": 137,
+   "economy": 1,
+   "government": 7,
+   "tech": 11,
+   "population": 53,
+   "productivity": 41976
+  },
+  {
+   "index": 179,
+   "seeds": [
+    35261,
+    21824,
+    26800
+   ],
+   "x": 85,
+   "y": 137,
+   "economy": 3,
+   "government": 0,
+   "tech": 5,
+   "population": 24,
+   "productivity": 5376
+  },
+  {
+   "index": 180,
+   "seeds": [
+    21824,
+    26800,
+    18349
+   ],
+   "x": 104,
+   "y": 85,
+   "economy": 5,
+   "government": 6,
+   "tech": 5,
+   "population": 32,
+   "productivity": 12800
+  },
+  {
+   "index": 181,
+   "seeds": [
+    26800,
+    18349,
+    1437
+   ],
+   "x": 71,
+   "y": 104,
+   "economy": 0,
+   "government": 5,
+   "tech": 13,
+   "population": 58,
+   "productivity": 41760
+  },
+  {
+   "index": 182,
+   "seeds": [
+    18349,
+    1437,
+    46586
+   ],
+   "x": 5,
+   "y": 71,
+   "economy": 7,
+   "government": 3,
+   "tech": 3,
+   "population": 23,
+   "productivity": 3864
+  },
+  {
+   "index": 183,
+   "seeds": [
+    1437,
+    46586,
+    836
+   ],
+   "x": 181,
+   "y": 5,
+   "economy": 5,
+   "government": 7,
+   "tech": 7,
+   "population": 41,
+   "productivity": 18040
+  },
+  {
+   "index": 184,
+   "seeds": [
+    46586,
+    836,
+    48859
+   ],
+   "x": 3,
+   "y": 181,
+   "economy": 7,
+   "government": 0,
+   "tech": 3,
+   "population": 20,
+   "productivity": 1920
+  },
+  {
+   "index": 185,
+   "seeds": [
+    836,
+    48859,
+    30745
+   ],
+   "x": 190,
+   "y": 3,
+   "economy": 3,
+   "government": 3,
+   "tech": 8,
+   "population": 39,
+   "productivity": 15288
+  },
+  {
+   "index": 186,
+   "seeds": [
+    48859,
+    30745,
+    14904
+   ],
+   "x": 120,
+   "y": 190,
+   "economy": 6,
+   "government": 3,
+   "tech": 3,
+   "population": 22,
+   "productivity": 4928
+  },
+  {
+   "index": 187,
+   "seeds": [
+    30745,
+    14904,
+    28972
+   ],
+   "x": 58,
+   "y": 120,
+   "economy": 0,
+   "government": 7,
+   "tech": 13,
+   "population": 60,
+   "productivity": 52800
+  },
+  {
+   "index": 188,
+   "seeds": [
+    14904,
+    28972,
+    9085
+   ],
+   "x": 113,
+   "y": 58,
+   "economy": 2,
+   "government": 5,
+   "tech": 9,
+   "population": 44,
+   "productivity": 25344
+  },
+  {
+   "index": 189,
+   "seeds": [
+    28972,
+    9085,
+    52961
+   ],
+   "x": 35,
+   "y": 113,
+   "economy": 1,
+   "government": 7,
+   "tech": 13,
+   "population": 61,
+   "productivity": 48312
+  },
+  {
+   "index": 190,
+   "seeds": [
+    9085,
+    52961,
+    25482
+   ],
+   "x": 206,
+   "y": 35,
+   "economy": 3,
+   "government": 4,
+   "tech": 8,
+   "population": 40,
+   "productivity": 17920
+  },
+  {
+   "index": 191,
+   "seeds": [
+    52961,
+    25482,
+    21992
+   ],
+   "x": 99,
+   "y": 206,
+   "economy": 6,
+   "government": 1,
+   "tech": 5,
+   "population": 28,
+   "productivity": 4480
+  },
+  {
+   "index": 192,
+   "seeds": [
+    25482,
+    21992,
+    34899
+   ],
+   "x": 85,
+   "y": 99,
+   "economy": 3,
+   "government": 5,
+   "tech": 8,
+   "population": 41,
+   "productivity": 20664
+  },
+  {
+   "index": 193,
+   "seeds": [
+    21992,
+    34899,
+    16837
+   ],
+   "x": 136,
+   "y": 85,
+   "economy": 5,
+   "government": 2,
+   "tech": 3,
+   "population": 20,
+   "productivity": 4800
+  },
+  {
+   "index": 194,
+   "seeds": [
+    34899,
+    16837,
+    8192
+   ],
+   "x": 65,
+   "y": 136,
+   "economy": 2,
+   "government": 0,
+   "tech": 6,
+   "population": 27,
+   "productivity": 6912
+  },
+  {
+   "index": 195,
+   "seeds": [
+    16837,
+    8192,
+    59928
+   ],
+   "x": 32,
+   "y": 65,
+   "economy": 3,
+   "government": 0,
+   "tech": 4,
+   "population": 20,
+   "productivity": 4480
+  },
+  {
+   "index": 196,
+   "seeds": [
+    8192,
+    59928,
+    19421
+   ],
+   "x": 234,
+   "y": 32,
+   "economy": 0,
+   "government": 3,
+   "tech": 11,
+   "population": 48,
+   "productivity": 26880
+  },
+  {
+   "index": 197,
+   "seeds": [
+    59928,
+    19421,
+    22005
+   ],
+   "x": 75,
+   "y": 234,
+   "economy": 2,
+   "government": 3,
+   "tech": 10,
+   "population": 46,
+   "productivity": 20608
+  },
+  {
+   "index": 198,
+   "seeds": [
+    19421,
+    22005,
+    35818
+   ],
+   "x": 85,
+   "y": 75,
+   "economy": 3,
+   "government": 6,
+   "tech": 8,
+   "population": 42,
+   "productivity": 23520
+  },
+  {
+   "index": 199,
+   "seeds": [
+    22005,
+    35818,
+    11708
+   ],
+   "x": 139,
+   "y": 85,
+   "economy": 5,
+   "government": 5,
+   "tech": 8,
+   "population": 43,
+   "productivity": 15480
+  },
+  {
+   "index": 200,
+   "seeds": [
+    35818,
+    11708,
+    3995
+   ],
+   "x": 45,
+   "y": 139,
+   "economy": 3,
+   "government": 7,
+   "tech": 9,
+   "population": 47,
+   "productivity": 28952
+  },
+  {
+   "index": 201,
+   "seeds": [
+    11708,
+    3995,
+    51521
+   ],
+   "x": 15,
+   "y": 45,
+   "economy": 5,
+   "government": 3,
+   "tech": 7,
+   "population": 37,
+   "productivity": 10360
+  },
+  {
+   "index": 202,
+   "seeds": [
+    3995,
+    51521,
+    1688
+   ],
+   "x": 201,
+   "y": 15,
+   "economy": 7,
+   "government": 0,
+   "tech": 1,
+   "population": 12,
+   "productivity": 1152
+  },
+  {
+   "index": 203,
+   "seeds": [
+    51521,
+    1688,
+    57204
+   ],
+   "x": 6,
+   "y": 201,
+   "economy": 1,
+   "government": 3,
+   "tech": 10,
+   "population": 45,
+   "productivity": 22680
+  },
+  {
+   "index": 204,
+   "seeds": [
+    1688,
+    57204,
+    44877
+   ],
+   "x": 223,
+   "y": 6,
+   "economy": 6,
+   "government": 6,
+   "tech": 7,
+   "population": 41,
+   "productivity": 13120
+  },
+  {
+   "index": 205,
+   "seeds": [
+    57204,
+    44877,
+    38233
+   ],
+   "x": 175,
+   "y": 223,
+   "economy": 7,
+   "government": 1,
+   "tech": 4,
+   "population": 25,
+   "productivity": 3000
+  },
+  {
+   "index": 206,
+   "seeds": [
+    44877,
+    38233,
+    9242
+   ],
+   "x": 149,
+   "y": 175,
+   "economy": 7,
+   "government": 3,
+   "tech": 3,
+   "population": 23,
+   "productivity": 3864
+  },
+  {
+   "index": 207,
+   "seeds": [
+    38233,
+    9242,
+    26816
+   ],
+   "x": 36,
+   "y": 149,
+   "economy": 5,
+   "government": 3,
+   "tech": 4,
+   "population": 25,
+   "productivity": 7000
+  },
+  {
+   "index": 208,
+   "seeds": [
+    9242,
+    26816,
+    8755
+   ],
+   "x": 104,
+   "y": 36,
+   "economy": 6,
+   "government": 0,
+   "tech": 1,
+   "population": 11,
+   "productivity": 1408
+  },
+  {
+   "index": 209,
+   "seeds": [
+    26816,
+    8755,
+    44813
+   ],
+   "x": 34,
+   "y": 104,
+   "economy": 0,
+   "government": 6,
+   "tech": 12,
+   "population": 55,
+   "productivity": 44000
+  },
+  {
+   "index": 210,
+   "seeds": [
+    8755,
+    44813,
+    14848
+   ],
+   "x": 175,
+   "y": 34,
+   "economy": 2,
+   "government": 1,
+   "tech": 9,
+   "population": 40,
+   "productivity": 12800
+  },
+  {
+   "index": 211,
+   "seeds": [
+    44813,
+    14848,
+    2880
+   ],
+   "x": 58,
+   "y": 175,
+   "economy": 7,
+   "government": 0,
+   "tech": 2,
+   "population": 16,
+   "productivity": 1536
+  },
+  {
+   "index": 212,
+   "seeds": [
+    14848,
+    2880,
+    62541
+   ],
+   "x": 11,
+   "y": 58,
+   "economy": 2,
+   "government": 0,
+   "tech": 8,
+   "population": 35,
+   "productivity": 8960
+  },
+  {
+   "index": 213,
+   "seeds": [
+    2880,
+    62541,
+    14733
+   ],
+   "x": 244,
+   "y": 11,
+   "economy": 3,
+   "government": 1,
+   "tech": 5,
+   "population": 25,
+   "productivity": 7000
+  },
+  {
+   "index": 214,
+   "seeds": [
+    62541,
+    14733,
+    14618
+   ],
+   "x": 57,
+   "y": 244,
+   "economy": 6,
+   "government": 1,
+   "tech": 3,
+   "population": 20,
+   "productivity": 3200
+  },
+  {
+   "index": 215,
+   "seeds": [
+    14733,
+    14618,
+    26356
+   ],
+   "x": 57,
+   "y": 57,
+   "economy": 1,
+   "government": 3,
+   "tech": 9,
+   "population": 41,
+   "productivity": 20664
+  },
+  {
+   "index": 216,
+   "seeds": [
+    14618,
+    26356,
+    55707
+   ],
+   "x": 102,
+   "y": 57,
+   "economy": 1,
+   "government": 6,
+   "tech": 11,
+   "population": 52,
+   "productivity": 37440
+  },
+  {
+   "index": 217,
+   "seeds": [
+    26356,
+    55707,
+    31145
+   ],
+   "x": 217,
+   "y": 102,
+   "economy": 6,
+   "government": 3,
+   "tech": 4,
+   "population": 26,
+   "productivity": 5824
+  },
+  {
+   "index": 218,
+   "seeds": [
+    55707,
+    31145,
+    47672
+   ],
+   "x": 121,
+   "y": 217,
+   "economy": 1,
+   "government": 5,
+   "tech": 10,
+   "population": 47,
+   "productivity": 30456
+  },
+  {
+   "index": 219,
+   "seeds": [
+    31145,
+    47672,
+    3452
+   ],
+   "x": 186,
+   "y": 121,
+   "economy": 1,
+   "government": 7,
+   "tech": 12,
+   "population": 57,
+   "productivity": 45144
+  },
+  {
+   "index": 220,
+   "seeds": [
+    47672,
+    3452,
+    16733
+   ],
+   "x": 13,
+   "y": 186,
+   "economy": 2,
+   "government": 7,
+   "tech": 10,
+   "population": 50,
+   "productivity": 35200
+  },
+  {
+   "index": 221,
+   "seeds": [
+    3452,
+    16733,
+    2321
+   ],
+   "x": 65,
+   "y": 13,
+   "economy": 5,
+   "government": 3,
+   "tech": 5,
+   "population": 29,
+   "productivity": 8120
+  },
+  {
+   "index": 222,
+   "seeds": [
+    16733,
+    2321,
+    22506
+   ],
+   "x": 9,
+   "y": 65,
+   "economy": 1,
+   "government": 2,
+   "tech": 8,
+   "population": 36,
+   "productivity": 15552
+  },
+  {
+   "index": 223,
+   "seeds": [
+    2321,
+    22506,
+    41560
+   ],
+   "x": 87,
+   "y": 9,
+   "economy": 1,
+   "government": 5,
+   "tech": 12,
+   "population": 55,
+   "productivity": 35640
+  },
+  {
+   "index": 224,
+   "seeds": [
+    22506,
+    41560,
+    851
+   ],
+   "x": 162,
+   "y": 87,
+   "economy": 7,
+   "government": 3,
+   "tech": 4,
+   "population": 27,
+   "productivity": 4536
+  },
+  {
+   "index": 225,
+   "seeds": [
+    41560,
+    851,
+    64917
+   ],
+   "x": 3,
+   "y": 162,
+   "economy": 2,
+   "government": 2,
+   "tech": 9,
+   "population": 41,
+   "productivity": 15744
+  },
+  {
+   "index": 226,
+   "seeds": [
+    851,
+    64917,
+    41792
+   ],
+   "x": 253,
+   "y": 3,
+   "economy": 3,
+   "government": 2,
+   "tech": 6,
+   "population": 30,
+   "productivity": 10080
+  },
+  {
+   "index": 227,
+   "seeds": [
+    64917,
+    41792,
+    42024
+   ],
+   "x": 163,
+   "y": 253,
+   "economy": 7,
+   "government": 0,
+   "tech": 3,
+   "population": 20,
+   "productivity": 1920
+  },
+  {
+   "index": 228,
+   "seeds": [
+    41792,
+    42024,
+    17661
+   ],
+   "x": 164,
+   "y": 163,
+   "economy": 3,
+   "government": 5,
+   "tech": 7,
+   "population": 37,
+   "productivity": 18648
+  },
+  {
+   "index": 229,
+   "seeds": [
+    42024,
+    17661,
+    35941
+   ],
+   "x": 68,
+   "y": 164,
+   "economy": 4,
+   "government": 7,
+   "tech": 7,
+   "population": 40,
+   "productivity": 21120
+  },
+  {
+   "index": 230,
+   "seeds": [
+    17661,
+    35941,
+    30090
+   ],
+   "x": 140,
+   "y": 68,
+   "economy": 4,
+   "government": 4,
+   "tech": 5,
+   "population": 29,
+   "productivity": 11136
+  },
+  {
+   "index": 231,
+   "seeds": [
+    35941,
+    30090,
+    18156
+   ],
+   "x": 117,
+   "y": 140,
+   "economy": 6,
+   "government": 1,
+   "tech": 3,
+   "population": 20,
+   "productivity": 3200
+  },
+  {
+   "index": 232,
+   "seeds": [
+    30090,
+    18156,
+    18651
+   ],
+   "x": 70,
+   "y": 117,
+   "economy": 5,
+   "government": 5,
+   "tech": 7,
+   "population": 39,
+   "productivity": 14040
+  },
+  {
+   "index": 233,
+   "seeds": [
+    18156,
+    18651,
+    1361
+   ],
+   "x": 72,
+   "y": 70,
+   "economy": 6,
+   "government": 3,
+   "tech": 3,
+   "population": 22,
+   "productivity": 4928
+  },
+  {
+   "index": 234,
+   "seeds": [
+    18651,
+    1361,
+    38168
+   ],
+   "x": 5,
+   "y": 72,
+   "economy": 0,
+   "government": 2,
+   "tech": 9,
+   "population": 39,
+   "productivity": 18720
+  },
+  {
+   "index": 235,
+   "seeds": [
+    1361,
+    38168,
+    58180
+   ],
+   "x": 149,
+   "y": 5,
+   "economy": 5,
+   "government": 3,
+   "tech": 5,
+   "population": 29,
+   "productivity": 8120
+  },
+  {
+   "index": 236,
+   "seeds": [
+    38168,
+    58180,
+    32173
+   ],
+   "x": 227,
+   "y": 149,
+   "economy": 7,
+   "government": 0,
+   "tech": 3,
+   "population": 20,
+   "productivity": 1920
+  },
+  {
+   "index": 237,
+   "seeds": [
+    58180,
+    32173,
+    62985
+   ],
+   "x": 125,
+   "y": 227,
+   "economy": 3,
+   "government": 5,
+   "tech": 8,
+   "population": 41,
+   "productivity": 20664
+  },
+  {
+   "index": 238,
+   "seeds": [
+    32173,
+    62985,
+    22266
+   ],
+   "x": 246,
+   "y": 125,
+   "economy": 7,
+   "government": 1,
+   "tech": 3,
+   "population": 21,
+   "productivity": 2520
+  },
+  {
+   "index": 239,
+   "seeds": [
+    62985,
+    22266,
+    51888
+   ],
+   "x": 86,
+   "y": 246,
+   "economy": 6,
+   "government": 7,
+   "tech": 7,
+   "population": 42,
+   "productivity": 14784
+  },
+  {
+   "index": 240,
+   "seeds": [
+    22266,
+    51888,
+    6067
+   ],
+   "x": 202,
+   "y": 86,
+   "economy": 6,
+   "government": 6,
+   "tech": 6,
+   "population": 37,
+   "productivity": 11840
+  },
+  {
+   "index": 241,
+   "seeds": [
+    51888,
+    6067,
+    14685
+   ],
+   "x": 23,
+   "y": 202,
+   "economy": 2,
+   "government": 6,
+   "tech": 11,
+   "population": 53,
+   "productivity": 33920
+  },
+  {
+   "index": 242,
+   "seeds": [
+    6067,
+    14685,
+    7104
+   ],
+   "x": 57,
+   "y": 23,
+   "economy": 7,
+   "government": 3,
+   "tech": 3,
+   "population": 23,
+   "productivity": 3864
+  },
+  {
+   "index": 243,
+   "seeds": [
+    14685,
+    7104,
+    27856
+   ],
+   "x": 27,
+   "y": 57,
+   "economy": 3,
+   "government": 0,
+   "tech": 7,
+   "population": 32,
+   "productivity": 7168
+  },
+  {
+   "index": 244,
+   "seeds": [
+    7104,
+    27856,
+    49645
+   ],
+   "x": 108,
+   "y": 27,
+   "economy": 3,
+   "government": 2,
+   "tech": 5,
+   "population": 26,
+   "productivity": 8736
+  },
+  {
+   "index": 245,
+   "seeds": [
+    27856,
+    49645,
+    19069
+   ],
+   "x": 193,
+   "y": 108,
+   "economy": 4,
+   "government": 5,
+   "tech": 7,
+   "population": 38,
+   "productivity": 16416
+  },
+  {
+   "index": 246,
+   "seeds": [
+    49645,
+    19069,
+    31034
+   ],
+   "x": 74,
+   "y": 193,
+   "economy": 1,
+   "government": 7,
+   "tech": 12,
+   "population": 57,
+   "productivity": 45144
+  },
+  {
+   "index": 247,
+   "seeds": [
+    19069,
+    31034,
+    34212
+   ],
+   "x": 121,
+   "y": 74,
+   "economy": 2,
+   "government": 7,
+   "tech": 10,
+   "population": 50,
+   "productivity": 35200
+  },
+  {
+   "index": 248,
+   "seeds": [
+    31034,
+    34212,
+    18779
+   ],
+   "x": 133,
+   "y": 121,
+   "economy": 1,
+   "government": 4,
+   "tech": 9,
+   "population": 42,
+   "productivity": 24192
+  },
+  {
+   "index": 249,
+   "seeds": [
+    34212,
+    18779,
+    18489
+   ],
+   "x": 73,
+   "y": 133,
+   "economy": 5,
+   "government": 3,
+   "tech": 5,
+   "population": 29,
+   "productivity": 8120
+  },
+  {
+   "index": 250,
+   "seeds": [
+    18779,
+    18489,
+    5944
+   ],
+   "x": 72,
+   "y": 73,
+   "economy": 1,
+   "government": 7,
+   "tech": 10,
+   "population": 49,
+   "productivity": 38808
+  },
+  {
+   "index": 251,
+   "seeds": [
+    18489,
+    5944,
+    43212
+   ],
+   "x": 23,
+   "y": 72,
+   "economy": 0,
+   "government": 7,
+   "tech": 14,
+   "population": 64,
+   "productivity": 56320
+  },
+  {
+   "index": 252,
+   "seeds": [
+    5944,
+    43212,
+    2109
+   ],
+   "x": 168,
+   "y": 23,
+   "economy": 7,
+   "government": 1,
+   "tech": 1,
+   "population": 13,
+   "productivity": 1560
+  },
+  {
+   "index": 253,
+   "seeds": [
+    43212,
+    2109,
+    51265
+   ],
+   "x": 8,
+   "y": 168,
+   "economy": 0,
+   "government": 7,
+   "tech": 11,
+   "population": 52,
+   "productivity": 45760
+  },
+  {
+   "index": 254,
+   "seeds": [
+    2109,
+    51265,
+    31050
+   ],
+   "x": 200,
+   "y": 8,
+   "economy": 2,
+   "government": 0,
+   "tech": 5,
+   "population": 23,
+   "productivity": 5888
+  },
+  {
+   "index": 255,
+   "seeds": [
+    51265,
+    31050,
+    18888
+   ],
+   "x": 121,
+   "y": 200,
+   "economy": 2,
+   "government": 1,
+   "tech": 7,
+   "population": 32,
+   "productivity": 10240
+  }
+ ],
+ "galaxy0_seeds_initial": {
+  "s0": 23114,
+  "s1": 584,
+  "s2": 46931
+ },
+ "twist_vectors": [
+  {
+   "in": [
+    23114,
+    584,
+    46931
+   ],
+   "out": [
+    584,
+    46931,
+    5093
+   ]
+  },
+  {
+   "in": [
+    65535,
+    65535,
+    65535
+   ],
+   "out": [
+    65535,
+    65535,
+    65533
+   ]
+  },
+  {
+   "in": [
+    0,
+    0,
+    0
+   ],
+   "out": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "in": [
+    65535,
+    0,
+    1
+   ],
+   "out": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "sqrt_vectors": [
+  {
+   "r": 0,
+   "q": 0,
+   "sqrt": 0
+  },
+  {
+   "r": 0,
+   "q": 1,
+   "sqrt": 1
+  },
+  {
+   "r": 0,
+   "q": 2,
+   "sqrt": 1
+  },
+  {
+   "r": 0,
+   "q": 3,
+   "sqrt": 1
+  },
+  {
+   "r": 0,
+   "q": 15,
+   "sqrt": 3
+  },
+  {
+   "r": 0,
+   "q": 16,
+   "sqrt": 4
+  },
+  {
+   "r": 0,
+   "q": 63,
+   "sqrt": 7
+  },
+  {
+   "r": 0,
+   "q": 64,
+   "sqrt": 8
+  },
+  {
+   "r": 0,
+   "q": 255,
+   "sqrt": 15
+  },
+  {
+   "r": 1,
+   "q": 0,
+   "sqrt": 16
+  },
+  {
+   "r": 15,
+   "q": 255,
+   "sqrt": 63
+  },
+  {
+   "r": 16,
+   "q": 0,
+   "sqrt": 64
+  },
+  {
+   "r": 254,
+   "q": 1,
+   "sqrt": 255
+  },
+  {
+   "r": 255,
+   "q": 255,
+   "sqrt": 255
+  }
+ ],
+ "mul_vectors": [
+  {
+   "p": 0,
+   "q": 0,
+   "hi": 0,
+   "lo": 0
+  },
+  {
+   "p": 1,
+   "q": 1,
+   "hi": 0,
+   "lo": 1
+  },
+  {
+   "p": 15,
+   "q": 17,
+   "hi": 0,
+   "lo": 255
+  },
+  {
+   "p": 255,
+   "q": 255,
+   "hi": 254,
+   "lo": 1
+  },
+  {
+   "p": 128,
+   "q": 128,
+   "hi": 64,
+   "lo": 0
+  },
+  {
+   "p": 200,
+   "q": 201,
+   "hi": 157,
+   "lo": 8
+  },
+  {
+   "p": 1,
+   "q": 255,
+   "hi": 0,
+   "lo": 255
+  }
+ ],
+ "dornd2_sequence": [
+  {
+   "i": 0,
+   "carry_in": 0,
+   "a": 192,
+   "x": 83,
+   "carry_out": 0,
+   "rand_after": [
+    10,
+    192,
+    146,
+    83
+   ]
+  },
+  {
+   "i": 1,
+   "carry_in": 0,
+   "a": 19,
+   "x": 192,
+   "carry_out": 1,
+   "rand_after": [
+    166,
+    19,
+    20,
+    192
+   ]
+  },
+  {
+   "i": 2,
+   "carry_in": 0,
+   "a": 211,
+   "x": 19,
+   "carry_out": 0,
+   "rand_after": [
+    97,
+    211,
+    76,
+    19
+   ]
+  },
+  {
+   "i": 3,
+   "carry_in": 0,
+   "a": 231,
+   "x": 211,
+   "carry_out": 0,
+   "rand_after": [
+    14,
+    231,
+    194,
+    211
+   ]
+  },
+  {
+   "i": 4,
+   "carry_in": 0,
+   "a": 186,
+   "x": 231,
+   "carry_out": 1,
+   "rand_after": [
+    222,
+    186,
+    28,
+    231
+   ]
+  },
+  {
+   "i": 5,
+   "carry_in": 0,
+   "a": 161,
+   "x": 186,
+   "carry_out": 1,
+   "rand_after": [
+    217,
+    161,
+    188,
+    186
+   ]
+  },
+  {
+   "i": 6,
+   "carry_in": 0,
+   "a": 92,
+   "x": 161,
+   "carry_out": 1,
+   "rand_after": [
+    111,
+    92,
+    178,
+    161
+   ]
+  },
+  {
+   "i": 7,
+   "carry_in": 0,
+   "a": 254,
+   "x": 92,
+   "carry_out": 0,
+   "rand_after": [
+    144,
+    254,
+    222,
+    92
+   ]
+  },
+  {
+   "i": 8,
+   "carry_in": 0,
+   "a": 90,
+   "x": 254,
+   "carry_out": 1,
+   "rand_after": [
+    255,
+    90,
+    32,
+    254
+   ]
+  },
+  {
+   "i": 9,
+   "carry_in": 0,
+   "a": 89,
+   "x": 90,
+   "carry_out": 1,
+   "rand_after": [
+    31,
+    89,
+    254,
+    90
+   ]
+  },
+  {
+   "i": 10,
+   "carry_in": 0,
+   "a": 180,
+   "x": 89,
+   "carry_out": 0,
+   "rand_after": [
+    60,
+    180,
+    62,
+    89
+   ]
+  },
+  {
+   "i": 11,
+   "carry_in": 0,
+   "a": 13,
+   "x": 180,
+   "carry_out": 1,
+   "rand_after": [
+    182,
+    13,
+    120,
+    180
+   ]
+  },
+  {
+   "i": 12,
+   "carry_in": 0,
+   "a": 193,
+   "x": 13,
+   "carry_out": 0,
+   "rand_after": [
+    229,
+    193,
+    108,
+    13
+   ]
+  },
+  {
+   "i": 13,
+   "carry_in": 0,
+   "a": 207,
+   "x": 193,
+   "carry_out": 0,
+   "rand_after": [
+    55,
+    207,
+    202,
+    193
+   ]
+  },
+  {
+   "i": 14,
+   "carry_in": 0,
+   "a": 145,
+   "x": 207,
+   "carry_out": 1,
+   "rand_after": [
+    56,
+    145,
+    110,
+    207
+   ]
+  },
+  {
+   "i": 15,
+   "carry_in": 0,
+   "a": 96,
+   "x": 145,
+   "carry_out": 1,
+   "rand_after": [
+    222,
+    96,
+    112,
+    145
+   ]
+  },
+  {
+   "i": 16,
+   "carry_in": 0,
+   "a": 242,
+   "x": 96,
+   "carry_out": 0,
+   "rand_after": [
+    45,
+    242,
+    188,
+    96
+   ]
+  },
+  {
+   "i": 17,
+   "carry_in": 0,
+   "a": 83,
+   "x": 242,
+   "carry_out": 1,
+   "rand_after": [
+    22,
+    83,
+    90,
+    242
+   ]
+  },
+  {
+   "i": 18,
+   "carry_in": 0,
+   "a": 69,
+   "x": 83,
+   "carry_out": 1,
+   "rand_after": [
+    134,
+    69,
+    44,
+    83
+   ]
+  },
+  {
+   "i": 19,
+   "carry_in": 0,
+   "a": 152,
+   "x": 69,
+   "carry_out": 0,
+   "rand_after": [
+    57,
+    152,
+    12,
+    69
+   ]
+  },
+  {
+   "i": 20,
+   "carry_in": 0,
+   "a": 221,
+   "x": 152,
+   "carry_out": 0,
+   "rand_after": [
+    126,
+    221,
+    114,
+    152
+   ]
+  },
+  {
+   "i": 21,
+   "carry_in": 0,
+   "a": 118,
+   "x": 221,
+   "carry_out": 1,
+   "rand_after": [
+    110,
+    118,
+    252,
+    221
+   ]
+  },
+  {
+   "i": 22,
+   "carry_in": 0,
+   "a": 84,
+   "x": 118,
+   "carry_out": 1,
+   "rand_after": [
+    216,
+    84,
+    220,
+    118
+   ]
+  },
+  {
+   "i": 23,
+   "carry_in": 0,
+   "a": 203,
+   "x": 84,
+   "carry_out": 0,
+   "rand_after": [
+    141,
+    203,
+    176,
+    84
+   ]
+  }
+ ],
+ "dornd_chained_sequence": [
+  {
+   "i": 0,
+   "carry_in": 0,
+   "a": 192,
+   "x": 83,
+   "carry_out": 0,
+   "rand_after": [
+    10,
+    192,
+    146,
+    83
+   ]
+  },
+  {
+   "i": 1,
+   "carry_in": 0,
+   "a": 19,
+   "x": 192,
+   "carry_out": 1,
+   "rand_after": [
+    166,
+    19,
+    20,
+    192
+   ]
+  },
+  {
+   "i": 2,
+   "carry_in": 1,
+   "a": 211,
+   "x": 19,
+   "carry_out": 0,
+   "rand_after": [
+    97,
+    211,
+    76,
+    19
+   ]
+  },
+  {
+   "i": 3,
+   "carry_in": 0,
+   "a": 231,
+   "x": 211,
+   "carry_out": 0,
+   "rand_after": [
+    14,
+    231,
+    194,
+    211
+   ]
+  },
+  {
+   "i": 4,
+   "carry_in": 0,
+   "a": 186,
+   "x": 231,
+   "carry_out": 1,
+   "rand_after": [
+    222,
+    186,
+    28,
+    231
+   ]
+  },
+  {
+   "i": 5,
+   "carry_in": 1,
+   "a": 161,
+   "x": 186,
+   "carry_out": 1,
+   "rand_after": [
+    217,
+    161,
+    188,
+    186
+   ]
+  },
+  {
+   "i": 6,
+   "carry_in": 1,
+   "a": 92,
+   "x": 161,
+   "carry_out": 1,
+   "rand_after": [
+    111,
+    92,
+    178,
+    161
+   ]
+  },
+  {
+   "i": 7,
+   "carry_in": 1,
+   "a": 254,
+   "x": 92,
+   "carry_out": 0,
+   "rand_after": [
+    144,
+    254,
+    222,
+    92
+   ]
+  },
+  {
+   "i": 8,
+   "carry_in": 0,
+   "a": 90,
+   "x": 254,
+   "carry_out": 1,
+   "rand_after": [
+    255,
+    90,
+    32,
+    254
+   ]
+  },
+  {
+   "i": 9,
+   "carry_in": 1,
+   "a": 89,
+   "x": 90,
+   "carry_out": 1,
+   "rand_after": [
+    31,
+    89,
+    254,
+    90
+   ]
+  },
+  {
+   "i": 10,
+   "carry_in": 1,
+   "a": 180,
+   "x": 89,
+   "carry_out": 0,
+   "rand_after": [
+    60,
+    180,
+    62,
+    89
+   ]
+  },
+  {
+   "i": 11,
+   "carry_in": 0,
+   "a": 13,
+   "x": 180,
+   "carry_out": 1,
+   "rand_after": [
+    182,
+    13,
+    120,
+    180
+   ]
+  },
+  {
+   "i": 12,
+   "carry_in": 1,
+   "a": 193,
+   "x": 13,
+   "carry_out": 0,
+   "rand_after": [
+    229,
+    193,
+    108,
+    13
+   ]
+  },
+  {
+   "i": 13,
+   "carry_in": 0,
+   "a": 207,
+   "x": 193,
+   "carry_out": 0,
+   "rand_after": [
+    55,
+    207,
+    202,
+    193
+   ]
+  },
+  {
+   "i": 14,
+   "carry_in": 0,
+   "a": 145,
+   "x": 207,
+   "carry_out": 1,
+   "rand_after": [
+    56,
+    145,
+    110,
+    207
+   ]
+  },
+  {
+   "i": 15,
+   "carry_in": 1,
+   "a": 96,
+   "x": 145,
+   "carry_out": 1,
+   "rand_after": [
+    222,
+    96,
+    112,
+    145
+   ]
+  },
+  {
+   "i": 16,
+   "carry_in": 1,
+   "a": 242,
+   "x": 96,
+   "carry_out": 0,
+   "rand_after": [
+    45,
+    242,
+    188,
+    96
+   ]
+  },
+  {
+   "i": 17,
+   "carry_in": 0,
+   "a": 83,
+   "x": 242,
+   "carry_out": 1,
+   "rand_after": [
+    22,
+    83,
+    90,
+    242
+   ]
+  },
+  {
+   "i": 18,
+   "carry_in": 1,
+   "a": 69,
+   "x": 83,
+   "carry_out": 1,
+   "rand_after": [
+    134,
+    69,
+    44,
+    83
+   ]
+  },
+  {
+   "i": 19,
+   "carry_in": 1,
+   "a": 152,
+   "x": 69,
+   "carry_out": 0,
+   "rand_after": [
+    57,
+    152,
+    12,
+    69
+   ]
+  },
+  {
+   "i": 20,
+   "carry_in": 0,
+   "a": 221,
+   "x": 152,
+   "carry_out": 0,
+   "rand_after": [
+    126,
+    221,
+    114,
+    152
+   ]
+  },
+  {
+   "i": 21,
+   "carry_in": 0,
+   "a": 118,
+   "x": 221,
+   "carry_out": 1,
+   "rand_after": [
+    110,
+    118,
+    252,
+    221
+   ]
+  },
+  {
+   "i": 22,
+   "carry_in": 1,
+   "a": 84,
+   "x": 118,
+   "carry_out": 1,
+   "rand_after": [
+    216,
+    84,
+    220,
+    118
+   ]
+  },
+  {
+   "i": 23,
+   "carry_in": 1,
+   "a": 203,
+   "x": 84,
+   "carry_out": 0,
+   "rand_after": [
+    141,
+    203,
+    176,
+    84
+   ]
+  }
+ ],
+ "dornd_from_zero_state": [
+  {
+   "a": 0,
+   "x": 0
+  },
+  {
+   "a": 0,
+   "x": 0
+  },
+  {
+   "a": 0,
+   "x": 0
+  },
+  {
+   "a": 0,
+   "x": 0
+  }
+ ],
+ "_note_dornd": "dornd2_sequence = entry C forced to 0 each call (DORND2 semantics). dornd_chained_sequence = C flag output of each call is fed to the next call (models the 6502 C flag persisting between DORND calls). Seed [0x49,0x53,0x78,0x6C] = little-endian EQUD &6C785349 from library/cassette/loader/subroutine/elite_loader_part_4_of_6.asm:118."
+}

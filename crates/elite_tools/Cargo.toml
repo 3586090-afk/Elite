@@ -1,0 +1,10 @@
+[package]
+name = "elite_tools"
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+elite_core = { path = "../elite_core" }
