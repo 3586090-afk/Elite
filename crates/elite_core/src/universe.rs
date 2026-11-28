@@ -5,7 +5,9 @@
 //! * `library/common/main/subroutine/tt20.asm:17-28` — четыре твиста = следующий номер системы;
 //! * `library/common/main/subroutine/tt24.asm:28-124` — экономика, правительство, tech level, население, производительность;
 //! * `library/common/main/subroutine/tt23.asm:524-528` и `library/common/main/subroutine/tt111.asm:93-96` — галактические координаты;
-//! * `library/common/main/variable/na_per_cent-na2_per_cent.asm:118-123` — Lave и стартовые сиды галактики 0.
+//! * `library/common/main/variable/na_per_cent-na2_per_cent.asm:118-123` — Lave и стартовые сиды галактики 0;
+//! * `library/common/main/subroutine/cpl.asm:17-98` и `variable/qq16.asm:22-55` — имя системы из сидов;
+//! * `library/common/main/subroutine/ghy.asm:191-239` и `variable/qq21.asm` — galactic hyperdrive.
 
 /// Стартовые сиды галактики 0: `QQ15`, `QQ15+2`, `QQ15+4` (`TT81`).
 pub const GALAXY0_SEEDS: Seeds = Seeds {
@@ -151,4 +153,145 @@ impl Seeds {
         }
         seeds
     }
+
+    /// Сида в том же порядке байтов, что в памяти 6502 (`QQ15`/`QQ21`, little-endian
+    /// пары `EQUW`): `[s0_lo, s0_hi, s1_lo, s1_hi, s2_lo, s2_hi]`.
+    ///
+    /// Именно в этом порядке `cpl.asm` читает `QQ15+5` (s2_hi) и `BIT QQ15` (s0_lo),
+    /// а `ghy.asm:229-233` делает `ROL QQ21,X` по байтам 5..0.
+    #[must_use]
+    pub fn to_bytes(&self) -> [u8; 6] {
+        [
+            self.s0 as u8,
+            (self.s0 >> 8) as u8,
+            self.s1 as u8,
+            (self.s1 >> 8) as u8,
+            self.s2 as u8,
+            (self.s2 >> 8) as u8,
+        ]
+    }
+
+    /// Обратная операция к [`Seeds::to_bytes`] — собрать сида из 6 байтов памяти.
+    #[must_use]
+    pub fn from_bytes(bytes: [u8; 6]) -> Seeds {
+        Seeds {
+            s0: u16::from(bytes[1]) << 8 | u16::from(bytes[0]),
+            s1: u16::from(bytes[3]) << 8 | u16::from(bytes[2]),
+            s2: u16::from(bytes[5]) << 8 | u16::from(bytes[4]),
+        }
+    }
+}
+
+/// Количество двухбуквенных токенов `QQ16`: токены 128..159 (`qq16.asm:24-55`).
+pub const NAME_TOKEN_COUNT: usize = 32;
+
+/// Маска токена имени: `AND #%00011111` из `cpl.asm:56`.
+pub const NAME_TOKEN_MASK: u8 = 0x1F;
+
+/// Бит 6 `s0_lo` (`BIT QQ15` в `cpl.asm:37`): установлен — 4 токена в имени,
+/// сброшен — 3 токена (`cpl.asm:32-44`).
+pub const FOUR_TOKENS_BIT: u8 = 0x40;
+
+/// Таблица двухбуквенных токенов `QQ16`, индекс = номер токена − 128
+/// (`qq16.asm:24-55`). Индекс 0 = токен 128 = "AL" в именах систем никогда не
+/// участвует: по `cpl.asm:58-59` значение `s2_hi & %11111` равное 0 пропускается.
+pub const QQ16_TOKENS: [&str; NAME_TOKEN_COUNT] = [
+    "AL", "LE", "XE", "GE", "ZA", "CE", "BI", "SO", "US", "ES", "AR", "MA", "IN", "DI", "RE", "A?", "ER", "AT",
+    "EN", "BE", "RA", "LA", "VE", "TI", "ED", "OR", "QU", "AN", "TE", "IS", "RI", "ON",
+];
+
+/// Максимальная длина имени системы: 4 токена по 2 символа (`cpl.asm:32-44`).
+pub const MAX_NAME_LENGTH: usize = 8;
+
+/// Число галактик: `QQ21` циклически возвращается к исходным сидам после 8
+/// galactic jumps (`ghy.asm:191-239`, `qq21.asm:9-12`).
+pub const GALAXY_COUNT_CYCLE: u8 = 8;
+
+/// Точка прибытия в новую галактику: `(QQ9, QQ10) = (96, 96)` (`ghy.asm:270-276`),
+/// после чего `TT111` выбирает ближайшую систему.
+pub const GALACTIC_HYPERSPACE_ARRIVE: (u8, u8) = (96, 96);
+
+/// Имя системы, чьи сида лежат в `seeds` — ровно `cpl.asm:17-98`.
+///
+/// ```text
+/// TT53: QQ15 -> QQ19   (backup 6 байтов сидов)
+/// LDY #3; BIT QQ15; BVS skip DEY; DEY      -> 4 итерации, если бит 6 s0_lo = 1
+/// LDA QQ15+5; AND #%00011111; BEQ skip     -> token = s2_hi & %11111, 0 -> пропуск
+/// ORA #%10000000; JSR TT27                 -> токен 128+token -> пара букв из QQ16
+/// JSR TT54; DEC T; BPL TT55                -> токен читается ДО твиста
+/// TT56: QQ19 -> QQ15   (restore)
+/// ```
+///
+/// Токен снимается с текущего `s2_hi` до твиста на каждой итерации, поэтому
+/// Lave (сида системы 7) даёт ровно `LA`, `VE`, а третья итерация печатает
+/// ничего: `s2_hi = $00` → токен 0.
+///
+/// `cpl.asm` сохраняет сида в `QQ19` и восстанавливает их в конце; здесь то же
+/// самое делает копия: входные `seeds` не мутируются.
+#[must_use]
+pub fn system_name(seeds: &Seeds) -> String {
+    // TT53 (cpl.asm:19-31): backup QQ15 -> QQ19.
+    let backup = *seeds;
+    let mut current = *seeds;
+
+    // cpl.asm:32-44: LDY #3, BIT QQ15, DEY только если бит 6 s0_lo сброшен.
+    let iterations = if current.s0 as u8 & FOUR_TOKENS_BIT == 0 {
+        3
+    } else {
+        4
+    };
+
+    let mut name = String::with_capacity(MAX_NAME_LENGTH);
+    for _ in 0..iterations {
+        // cpl.asm:55-64: LDA QQ15+5 (s2_hi); AND #%00011111.
+        let token = ((current.s2 >> 8) as u8) & NAME_TOKEN_MASK;
+        if token != 0 {
+            // cpl.asm:61-68: ORA #%10000000 (токен 129..159) и печать пары букв.
+            name.push_str(QQ16_TOKENS[usize::from(token)]);
+        }
+        // cpl.asm:76: JSR TT54.
+        current.twist();
+    }
+
+    // TT56 (cpl.asm:82-95): restore QQ19 -> QQ15. Входная копия не менялась,
+    // так что сида вызывающей стороны остались ровно теми же, что и в QQ19.
+    debug_assert_eq!(*seeds, backup, "cpl сохраняет QQ15 через QQ19");
+    name
+}
+
+/// Один galactic hyperspace jump: `G1` из `ghy.asm:227-239`.
+///
+/// ```text
+/// LDA QQ21,X ; ASL A   -> C = бит 7 байта
+/// ROL QQ21,X           -> байт = (байт << 1) | C
+/// ```
+///
+/// Каждый из 6 байтов `QQ21` заворачивается влево внутри себя
+/// (`01234567 -> 12345670`), поэтому 8 прыжков возвращают исходные сида
+/// (`qq21.asm:9-12`).
+#[must_use]
+pub fn rotate_galaxy_seeds(seeds: Seeds) -> Seeds {
+    let bytes = seeds.to_bytes();
+    Seeds::from_bytes(core::array::from_fn(|i| bytes[i].rotate_left(1)))
+}
+
+/// Сида галактики (`QQ21`) после `jumps` galactic jumps от галактики 0
+/// (`GALAXY0_SEEDS` = `QQ21` галактики 0, `na_per_cent-na2_per_cent.asm:121-123`).
+///
+/// Счётчик цикличен: `galaxy_seeds_after_jumps(n + 8) == galaxy_seeds_after_jumps(n)`.
+#[must_use]
+pub fn galaxy_seeds_after_jumps(jumps: u8) -> Seeds {
+    let mut seeds = GALAXY0_SEEDS;
+    for _ in 0..(jumps % GALAXY_COUNT_CYCLE) {
+        seeds = rotate_galaxy_seeds(seeds);
+    }
+    seeds
+}
+
+/// Счётчик галактики после прыжка (`ghy.asm:204-210`, cassette):
+/// `INC GCNT; LDA GCNT; AND #7; STA GCNT` — то есть `(GCNT + 1) & 7`,
+/// галактики 0..7 (`GALAXY_COUNT_CYCLE`).
+#[must_use]
+pub const fn next_galaxy_count(gcnt: u8) -> u8 {
+    (gcnt + 1) & (GALAXY_COUNT_CYCLE - 1)
 }

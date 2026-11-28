@@ -12,17 +12,22 @@
   `cargo clippy --all-targets --all-features -- -D warnings` — exit 0.
 - **T03 ACCEPT** (`docs/tasks/T03_VERIFY.ps1`, 8/8 exit 0): командир,
   собственный формат сохранения v1, валидация, 13 тестов.
-- `cargo test --workspace` — **39 тестов, 0 failed**:
+- **T04 ACCEPT** (`docs/tasks/T04_VERIFY.ps1`, 13/13 exit 0): консольный
+  вертикальный срез на реальных данных T01–T03 — Lave, рынок, buy/sell,
+  достижимые системы, прыжок с расходом топлива и новым рынком,
+  атомарное сохранение/загрузка своего формата.
+- `cargo test --workspace` — **68 тестов, 0 failed**:
   - 12 numeric (`numeric_fixtures.rs`);
   - 13 market (`market_fixtures.rs`);
   - 13 commander/save (`commander_save.rs`);
-  - 1 `dump_galaxy0` (`elite_tools/tests`).
-- `elite_app`: `Lave: system 7`, seeds `AD38 149C 151D`, `(20, 173)`,
-  economy 5, government 3, tech level 5, population 25, productivity 7000,
-  первые 8 DORND, `STATUS: core-online`.
+  - 1 `dump_galaxy0` (`elite_tools/tests`);
+  - 29 `elite_app` (5 start/market, 7 nav/jump, 9 trading, 6 save/load, 2 demo).
+- `elite_app`: без аргументов — отчёт T01 (`Lave: system 7`, `STATUS: core-online`);
+  `--play` — интерактивный срез; `--demo` — сценарий, `STATUS: t04-demo-ok`.
 - `elite_tools dump-galaxy0`: 256 строк, система 0 — `0 2 90 …`,
   система 1 — `1 152 205 …`.
 - В `crates/elite_core/src` нет `f32`/`f64`, `unsafe` и внешних зависимостей.
+- В `crates/elite_app/src` нет `f32`/`f64`, `unsafe` и внешних зависимостей.
 
 ## T02: что именно реализовано
 
@@ -55,18 +60,41 @@
 - отказы `BadMagic`, `UnsupportedVersion`, `Truncated`, `BadLength`,
   `BadChecksum`, `BadCommander`; на любом входе без паник.
 
+## T04: что именно реализовано
+
+`docs/tasks/T04_vertical_slice.md` — формулы и DEVIATION.
+
+- `crates/elite_app/src/nav.rs`: `QQ8 = 4 * LL5(SQUA2(|dx|) + SQUA2(|dy|/2))`
+  по `tt111.asm:238-375`, дальность 70 = 7.0 ly (`hyp.asm`, `tt23.asm`).
+- `crates/elite_app/src/game.rs`: `Game` на 256 системах T01; `Commander::jameson()`
+  в Lave; рынок `Market::from_qq26(5,0)` на старте и `Market::generate` (один
+  `DORND`) после прыжка; `buy`/`sell` через T02; проверки прыжка
+  «та же система → 7.0 ly → топливо», `QQ14 -= QQ8`, смена координат и рынка;
+  `save_to_path` — `ELRS` T03 во временный файл + `rename`; `load_from_path`.
+- `crates/elite_app/src/commands.rs`: разбор команд и переходы без stdin
+  (`parse`/`execute`), тестируются напрямую.
+- `crates/elite_app/src/demo.rs`: неинтерактивный сценарий на тех же переходах.
+- `crates/elite_app/src/main.rs`: `--play`, `--demo`, `--help`; без аргументов —
+  отчёт T01, чтобы не сломать T01–T03 VERIFY.
+- Тесты: `crates/elite_app/tests/{start_and_market,navigation_and_jump,trading,
+  save_load,demo_and_cli}.rs`, 29 шт.
+
+DEVIATION T04: нет полёта/стыковки/карт (`TT22`/`TT23`/`TT103`), выбор системы
+по номеру вместо крестиков, стартовый `AVL` считается по `GVL`, а не берётся из
+статической таблицы NA%, мис-прыжок не реализован, рынок/`QQ26`/`RNG` не
+сохраняются (формат T03 только командир), имена систем — T05.
+
 ## Реализовано частично
 
-- Рынок есть только как ядро; экранов `TT167`/`TT213`/`TT219` нет.
-- Нет состояния командира, торгового счёта между системами, UI.
-- Нет полёта, станции, боя, рендеринга, звука, сохранений.
-- `QQ26` для конкретного визита в игру не подаётся: `Market::generate` берёт
-  его из переданного `Rng`.
+- Рынок: ядро T02 и текстовый CLI-экран; экранов `TT167`/`TT213`/`TT219` нет.
+- Есть одно состояние командира в памяти/файле; торговля между системами
+  работает в рамках одного запуска.
+- Нет полёта, станции, боя, рендеринга, звука, карт, имён систем.
 
 ## Заглушки
 
-- `elite_app` — консольный отчёт T01, не игра.
 - `elite_tools` — `dump-galaxy0`; без подкоманды exit 2.
+- `elite_app --play` — только станционное меню: рынок, статус, прыжок, файлы.
 
 ## История REWORK
 
@@ -86,7 +114,5 @@
 
 ## Следующая конкретная задача
 
-**T04 — вертикальный срез:** `elite_app` на реальных данных T01–T03: стартовый
-Jameson, Lave, экран рынка, покупка/продажа, выбор достижимой системы,
-прыжок, сохранение/загрузка своего формата. Затем T05 (имена/ghy) и T06
-(геометрия/проекция).
+**T05 — имена/`ghy`:** `cpl`/`qq16`, имена 256 систем и их использование в
+экранах T04. Затем T06 (геометрия/проекция).

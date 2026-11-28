@@ -1,53 +1,109 @@
-//! Консольный отчёт числового ядра Elite (этап T01: без окна, звука и ввода).
+//! CLI вертикального среза Elite.
 //!
-//! Печатает найденный перебором номер системы Lave, её данные, первые 8 чисел
-//! DORND из эталонного сида и строку статуса ядра.
+//! * без аргументов — отчёт T01 (проверки ядра T01–T03);
+//! * `--play` — интерактивная консольная игра;
+//! * `--demo` — неинтерактивный сценарий на реальных данных;
+//! * `--help` — справка.
 
-use elite_core::rng::{Rng, DEFAULT_SEED};
-use elite_core::universe::{Seeds, LAVE_X, LAVE_Y};
+use std::io::{self, BufRead, Write};
+use std::process::ExitCode;
 
-fn main() {
-    println!("Elite numeric core / T01");
-    println!("RAND seed = {:02X?} (EQUD &6C785349)", DEFAULT_SEED);
+use elite_app::commands::{execute, parse};
+use elite_app::demo::run_demo;
+use elite_app::game::Game;
+use elite_app::report::core_report;
 
-    // Перебор 256 систем галактики 0 по координатам Lave.
-    let lave = (0..=255u8)
-        .map(|number| (number, Seeds::system_seeds(number)))
-        .find(|(_, seeds)| seeds.galactic_x() == LAVE_X && seeds.galactic_y() == LAVE_Y);
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
 
-    if let Some((number, seeds)) = lave {
-        let data = seeds.system_data();
-        let whole = data.population / 10;
-        let fraction = data.population % 10;
-        println!("Lave: system {number} (galaxy 0)");
-        println!(
-            "  seeds: {:04X} {:04X} {:04X}",
-            seeds.s0, seeds.s1, seeds.s2
-        );
-        println!(
-            "  coordinates: ({}, {})",
-            seeds.galactic_x(),
-            seeds.galactic_y()
-        );
-        println!("  economy: {}", data.economy);
-        println!("  government: {}", data.government);
-        println!("  tech level: {}", data.tech_level + 1);
-        println!(
-            "  population: {} = {whole}.{fraction} billion",
-            data.population
-        );
-        println!("  productivity: {}", data.productivity);
-    } else {
-        println!("Lave not found in galaxy 0");
+    match args.first().map(String::as_str) {
+        None => {
+            print!("{}", core_report());
+            println!("Вертикальный срез: --play (интерактивно) или --demo (сценарий).");
+            ExitCode::SUCCESS
+        }
+        Some("-h" | "--help" | "help") => {
+            print_usage();
+            ExitCode::SUCCESS
+        }
+        Some("--play" | "play") => run_play(),
+        Some("--demo" | "demo") => run_demo_mode(),
+        Some(other) => {
+            eprintln!("Неизвестный аргумент: {other}");
+            print_usage();
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn print_usage() {
+    println!(
+        "\
+Elite — вертикальный срез T04 (Lave, рынок, прыжок, сохранение).
+
+Использование:
+  cargo run -p elite_app                 отчёт числового ядра T01
+  cargo run -p elite_app -- --play       интерактивная консольная игра
+  cargo run -p elite_app -- --demo       неинтерактивный сценарий
+  cargo run -p elite_app -- --help       эта справка"
+    );
+}
+
+fn run_play() -> ExitCode {
+    let mut game = Game::new();
+    println!(
+        "Elite — вертикальный срез T04. Старт: {} в Lave.",
+        game.commander().name
+    );
+    println!("Введите help для списка команд.");
+
+    let stdin = io::stdin();
+    let mut lines = stdin.lock().lines();
+
+    loop {
+        print!("> ");
+        if let Err(error) = io::stdout().flush() {
+            eprintln!("Ошибка вывода: {error}");
+            return ExitCode::FAILURE;
+        }
+
+        let line = match lines.next() {
+            Some(Ok(line)) => line,
+            Some(Err(error)) => {
+                eprintln!("Ошибка ввода: {error}");
+                break;
+            }
+            None => break,
+        };
+
+        match parse(&line) {
+            Ok(command) => {
+                let outcome = execute(&mut game, &command);
+                println!("{}", outcome.text);
+                if outcome.quit {
+                    break;
+                }
+            }
+            Err(error) => println!("{error}"),
+        }
     }
 
-    let mut rng = Rng::with_default_seed();
-    print!("DORND from DEFAULT_SEED:");
-    for _ in 0..8 {
-        let r = rng.dornd();
-        print!(" {}", r.a);
-    }
-    println!();
+    ExitCode::SUCCESS
+}
 
-    println!("STATUS: core-online");
+fn run_demo_mode() -> ExitCode {
+    let stdout = io::stdout();
+    let mut lock = stdout.lock();
+
+    match run_demo(&mut lock) {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => {
+            eprintln!("T04 demo: сценарий разошёлся с ожиданием");
+            ExitCode::FAILURE
+        }
+        Err(error) => {
+            eprintln!("Ошибка вывода: {error}");
+            ExitCode::FAILURE
+        }
+    }
 }

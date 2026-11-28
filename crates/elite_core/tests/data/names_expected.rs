@@ -1,0 +1,283 @@
+// GENERATED FILE - независимая Python-модель 6502-инструкций эталона.
+// Прогенератор: docs/tasks/T05_gen_names.py (модель cpl.asm:17-98, tt54.asm:35-67,
+// tt20.asm:17-28, qq16.asm:22-55, ghy.asm:191-239). Правки руками запрещены.
+
+/// Имена 256 систем галактики 0, индекс = номер системы (TT20 = 4 твиста на систему).
+/// Источник: cpl.asm + qq16.asm, сиды системы — GALAXY0_SEEDS + 4 * index твистов.
+pub const NAMES_GALAXY0: [&str; 256] = [
+    "TIBEDIED", // system 0
+    "QUBE",     // system 1
+    "LELEER",   // system 2
+    "BIARGE",   // system 3
+    "XEQUERIN", // system 4
+    "TIRAOR",   // system 5
+    "RABEDIRA", // system 6
+    "LAVE",     // system 7
+    "ZAATXE",   // system 8
+    "DIUSREZA", // system 9
+    "TEA?ATIS", // system 10
+    "RIINUS",   // system 11
+    "ESBIZA",   // system 12
+    "ONTIMAXE", // system 13
+    "CEBETELA", // system 14
+    "CEEDRA",   // system 15
+    "RIZALA",   // system 16
+    "ATRISO",   // system 17
+    "TEANREBI", // system 18
+    "A?ZAQU",   // system 19
+    "RETILA",   // system 20
+    "SOTIQU",   // system 21
+    "INLEUS",   // system 22
+    "ONRIRA",   // system 23
+    "CEINZALA", // system 24
+    "BIISZA",   // system 25
+    "LEGEES",   // system 26
+    "QUATOR",   // system 27
+    "A?REXE",   // system 28
+    "ATRABIIN", // system 29
+    "USANAT",   // system 30
+    "XEESLE",   // system 31
+    "ORESEREN", // system 32
+    "INERA?",   // system 33
+    "INUS",     // system 34
+    "ISENCE",   // system 35
+    "REESDICE", // system 36
+    "TEREA?",   // system 37
+    "ORGETIBE", // system 38
+    "REORTE",   // system 39
+    "QUQUOR",   // system 40
+    "GEINONA?", // system 41
+    "ANARLAQU", // system 42
+    "ORESRI",   // system 43
+    "ESESLA",   // system 44
+    "SOCELAGE", // system 45
+    "RIEDQUAT", // system 46
+    "GEREGE",   // system 47
+    "USLE",     // system 48
+    "MALAMA",   // system 49
+    "A?ESBION", // system 50
+    "A?LAZA",   // system 51
+    "XEA?QU",   // system 52
+    "RAOROR",   // system 53
+    "ORORQU",   // system 54
+    "LEESTI",   // system 55
+    "GEISGEZA", // system 56
+    "ZAINLABI", // system 57
+    "USCELA",   // system 58
+    "ISVEVE",   // system 59
+    "TIORANIN", // system 60
+    "LEARORCE", // system 61
+    "ESUSTI",   // system 62
+    "USUSOR",   // system 63
+    "MAREGEIS", // system 64
+    "A?A?TE",   // system 65
+    "SORI",     // system 66
+    "CEMAVE",   // system 67
+    "ARUSQUDI", // system 68
+    "EREDVE",   // system 69
+    "REGEATGE", // system 70
+    "EDINSO",   // system 71
+    "RA",       // system 72
+    "ARONAR",   // system 73
+    "ARRAESSO", // system 74
+    "CEVEGE",   // system 75
+    "ORTEVE",   // system 76
+    "GEERRA",   // system 77
+    "SOINUSTE", // system 78
+    "ERLAGE",   // system 79
+    "XEA?AN",   // system 80
+    "VEIS",     // system 81
+    "ENSOREUS", // system 82
+    "RIVEIS",   // system 83
+    "BIVEA?",   // system 84
+    "ERMASO",   // system 85
+    "VELETE",   // system 86
+    "ENGEMA",   // system 87
+    "ATRIENXE", // system 88
+    "BEUSRIOR", // system 89
+    "ONTIAT",   // system 90
+    "ATARZA",   // system 91
+    "A?RAZAES", // system 92
+    "XEERANRE", // system 93
+    "QUZADI",   // system 94
+    "ISTI",     // system 95
+    "DIGEBITI", // system 96
+    "LEONED",   // system 97
+    "ENZAER",   // system 98
+    "TERAED",   // system 99
+    "VETITICE", // system 100
+    "LAENIN",   // system 101
+    "BERAANXE", // system 102
+    "ATA?GE",   // system 103
+    "VEISTI",   // system 104
+    "ZAERLA",   // system 105
+    "ESREDICE", // system 106
+    "BEOR",     // system 107
+    "ORSO",     // system 108
+    "USATQURA", // system 109
+    "ERBITI",   // system 110
+    "REINEN",   // system 111
+    "ININBI",   // system 112
+    "ERLAZA",   // system 113
+    "CELABILE", // system 114
+    "RIBISO",   // system 115
+    "QUDIRA",   // system 116
+    "ISDIBI",   // system 117
+    "GEQURE",   // system 118
+    "RARERE",   // system 119
+    "A?ERATER", // system 120
+    "ATBEVETE", // system 121
+    "BIORIS",   // system 122
+    "RAA?LE",   // system 123
+    "TIONISLA", // system 124
+    "ENCERESO", // system 125
+    "ANERBE",   // system 126
+    "GELAED",   // system 127
+    "ONUSORLE", // system 128
+    "ZAONCE",   // system 129
+    "DIQUER",   // system 130
+    "ZADIES",   // system 131
+    "ENTIZADI", // system 132
+    "ESANBE",   // system 133
+    "USRALAAT", // system 134
+    "ANLERE",   // system 135
+    "TEVERI",   // system 136
+    "SOTIERA?", // system 137
+    "EDEDLEEN", // system 138
+    "INONRI",   // system 139
+    "ESBEUS",   // system 140
+    "LERELACE", // system 141
+    "ESZARAXE", // system 142
+    "ANBEEN",   // system 143
+    "BIORLE",   // system 144
+    "ANISOR",   // system 145
+    "USRAREMA", // system 146
+    "DISO",     // system 147
+    "RIRAES",   // system 148
+    "ORRIRA",   // system 149
+    "XEER",     // system 150
+    "CEESXE",   // system 151
+    "ISATRE",   // system 152
+    "A?ONA?",   // system 153
+    "ISINOR",   // system 154
+    "USZAA?",   // system 155
+    "A?ANBIAT", // system 156
+    "BEMAERA?", // system 157
+    "ININES",   // system 158
+    "EDZAON",   // system 159
+    "LERITEAN", // system 160
+    "VEA?LE",   // system 161
+    "EDLE",     // system 162
+    "ANLAMA",   // system 163
+    "RIBILEBI", // system 164
+    "RELAES",   // system 165
+    "DIZAONER", // system 166
+    "RAZAAR",   // system 167
+    "ENONLA",   // system 168
+    "ISANLEQU", // system 169
+    "TIBECEA?", // system 170
+    "SOTERA",   // system 171
+    "ESVEOR",   // system 172
+    "ESTEONBI", // system 173
+    "XEESENRI", // system 174
+    "ORESLE",   // system 175
+    "ERVEIN",   // system 176
+    "LARAIS",   // system 177
+    "ANXEBIZA", // system 178
+    "DIEDAR",   // system 179
+    "ENINRE",   // system 180
+    "BIBE",     // system 181
+    "DIQUXE",   // system 182
+    "SORACE",   // system 183
+    "ANXEONIS", // system 184
+    "RIANTIAT", // system 185
+    "ZARECE",   // system 186
+    "MAESIN",   // system 187
+    "TIBIONIS", // system 188
+    "GELEGEUS", // system 189
+    "DIORA?",   // system 190
+    "RIGETI",   // system 191
+    "BEGEA?BI", // system 192
+    "ORRERE",   // system 193
+    "BETI",     // system 194
+    "GERETE",   // system 195
+    "QUCERERE", // system 196
+    "XEONER",   // system 197
+    "XEZAOR",   // system 198
+    "RITILA",   // system 199
+    "EDORTE",   // system 200
+    "ZAA?LELA", // system 201
+    "BIISORTE", // system 202
+    "BEESOR",   // system 203
+    "ORESQU",   // system 204
+    "XEQUQUTI", // system 205
+    "MAISES",   // system 206
+    "BIERLE",   // system 207
+    "ARZASO",   // system 208
+    "TEEN",     // system 209
+    "RIREDI",   // system 210
+    "TEORGE",   // system 211
+    "VEBEGE",   // system 212
+    "XEENLE",   // system 213
+    "ARXEZA",   // system 214
+    "EDREOR",   // system 215
+    "ESGEREAN", // system 216
+    "DITIZA",   // system 217
+    "ANLE",     // system 218
+    "ONISQU",   // system 219
+    "A?LEUSQU", // system 220
+    "ZASOCEAT", // system 221
+    "RILACE",   // system 222
+    "BEENRI",   // system 223
+    "LAEDEN",   // system 224
+    "MARIAR",   // system 225
+    "RIISER",   // system 226
+    "QUTIRI",   // system 227
+    "BIRAMABI", // system 228
+    "SOORBI",   // system 229
+    "SOLAGEON", // system 230
+    "TIQUAT",   // system 231
+    "REXEBE",   // system 232
+    "QUBEEN",   // system 233
+    "CETIISQU", // system 234
+    "REBIA?",   // system 235
+    "ORDIMA",   // system 236
+    "ARUSZATI", // system 237
+    "ZALERIZA", // system 238
+    "ZASOER",   // system 239
+    "RALEEN",   // system 240
+    "QURAVE",   // system 241
+    "ATREBIBI", // system 242
+    "TEESDI",   // system 243
+    "ARARUS",   // system 244
+    "A?RA",     // system 245
+    "TIANVE",   // system 246
+    "QUORTE",   // system 247
+    "SOLADIES", // system 248
+    "MAXEEDSO", // system 249
+    "XEXEDI",   // system 250
+    "XEXETI",   // system 251
+    "TIINLEBI", // system 252
+    "RATEEDAR", // system 253
+    "ONLEMA",   // system 254
+    "ORERVE",   // system 255
+];
+
+/// QQ21 (6 байтов сидов галактики) после 0..7 galactic jumps (`ghy.asm:227-239`).
+/// [0] = галактика 0 (Tibedied), [1] = после одного прыжка, ..., [7] = галактика 7.
+pub const GALAXY_SEEDS_BY_JUMPS: [[u8; 6]; 8] = [
+    [0x4A, 0x5A, 0x48, 0x02, 0x53, 0xB7],
+    [0x94, 0xB4, 0x90, 0x04, 0xA6, 0x6F],
+    [0x29, 0x69, 0x21, 0x08, 0x4D, 0xDE],
+    [0x52, 0xD2, 0x42, 0x10, 0x9A, 0xBD],
+    [0xA4, 0xA5, 0x84, 0x20, 0x35, 0x7B],
+    [0x49, 0x4B, 0x09, 0x40, 0x6A, 0xF6],
+    [0x92, 0x96, 0x12, 0x80, 0xD4, 0xED],
+    [0x25, 0x2D, 0x24, 0x01, 0xA9, 0xDB],
+];
+
+/// Точка входа в галактику после galactic jump: (QQ9, QQ10) = (96, 96)
+/// (`ghy.asm:270-276`), GCNT = (GCNT + 1) & 7 (`ghy.asm:204-210`).
+pub const GALAXY_ARRIVE_X: u8 = 96;
+pub const GALAXY_ARRIVE_Y: u8 = 96;
+pub const GALAXY_COUNT_AFTER_JUMP: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 0];
