@@ -13,8 +13,9 @@
 | Сиды системы 0 | `.../tt81.asm` | `TT81` | `QQ21`→`QQ15` | `GALAXY0_SEEDS` | **готово** |
 | Имя системы | `.../cpl.asm`, `variable/qq16.asm` | `cpl`, `QQ16` | 3–4 токена | `universe::name` | не начато |
 | Galactic hyperdrive | `.../ghy.asm` | `ghy` | `ROL` сидов | `universe::galaxy` | не начато |
-| Рынок | `.../variable/qq23.asm`, `tt151.asm`, `tt167.asm`, `tt213.asm` | `QQ23`, `TT151`, `TT167`, `TT213` | цены/наличие/покупка | `elite_core::market` | не начато |
-| RNG для рынка | `.../variable/qq26.asm` | `QQ26` | случайная маска | `market` | не начато |
+| Рынок (ядро) | `.../variable/qq23.asm`, `gvl.asm`, `tt151.asm`, `tnpr.asm`, `var.asm`, `gcash.asm` | `QQ23`, `GVL`, `TT151`, `tnpr`, `var`, `GCASH` | цены/наличие/трюм/деньги | `elite_core::market` | **готово, тесты** |
+| RNG для рынка | `.../variable/qq26.asm` | `QQ26` | случайная маска | `Market::generate` | **готово** |
+| Экраны рынка | `.../tt167.asm`, `tt213.asm`, `tt219.asm`, `tt210.asm` | `TT167`, `TT213`, `TT219`, `TT210` | Market/Inventory/Buy/Sell | `elite_app` | не начато |
 | Полёт | `.../main_flight_loop_part_*_of_16.asm` | `M%` | главный цикл | `elite_core::flight` | не начато |
 | Станция/стыковка | `.../` docked + station | `TT102`, docked | стыковка | `elite_core::station` | не начато |
 | Бой | `.../killshp.asm`, `laser.asm`, `main_flight_loop` | `killshp`, `laser` | повреждения/лазеры | `elite_core::combat` | не начато |

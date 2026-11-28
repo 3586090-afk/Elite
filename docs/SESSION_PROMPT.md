@@ -45,23 +45,26 @@ web-scaffold `elite-rush/` игнорируется.
 
 - T01 **ACCEPT**: workspace, `elite_core` (math/rng/universe), `elite_app`,
   `elite_tools`, 12 тестов, `T01_VERIFY.ps1` 9/9 exit 0.
+- T02 **ACCEPT**: `elite_core::market` (QQ23/TT151/GVL/var/TNPR, CargoHold,
+  Wallet), 13 тестов, `T02_VERIFY.ps1` 9/9 exit 0. Всего 26 тестов.
 - Исполнитель Qwen сначала упал, затем выдал версию с ошибкой индексации
   (`dump-galaxy0` печатал твисты, а не системы). REWORK ведущего исправил:
   `system_seeds(n)` = `4*n` твистов, `twisted_times` только для сырых твистов.
 - Исправлена ошибка старой спеки: система = 4 twist, Lave = 7, а не 28.
-- Добавлен независимый fixture `galaxy0_systems_expected.rs` (256 систем).
+- Фикстуры: `galaxy0_systems_expected.rs` (256 систем), `market_expected.rs`
+  (11 случаев economy/QQ26).
 - Документы: `STATUS`, `DECISIONS`, `FIDELITY`, `NUMERIC_SEMANTICS`,
   `SOURCE_MAP`, `DATA_LAYOUTS`, `ARCHITECTURE_ORIGINAL/RUST`, `TESTING`,
   `KNOWN_DIFFERENCES`, `ROADMAP`, `REFERENCE_VERSION`, `RIGHTS_AND_ASSETS`.
+- Git: портативный MinGit, репозиторий `3586090-afk/Elite`, ветка `main`.
 
 ## Следующее
 
-1. **T02 — рынок.** Прочитать `qq23.asm`, `qq26.asm`, `tt151.asm`,
-   `tt167.asm`, `tt213.asm`, `tnpr.asm`, `var.asm`; выписать точные формулы,
-   затем `elite_core::market` с тестами на деньги/трюм/наличие.
-2. T03 — состояние командира и свой формат сохранения.
-3. T04 — вертикальный срез (Lave, рынок, прыжок, save/load).
-4. T06+ — геометрия, проекция, полёт, станция, стыковка, бой.
+1. **T03 — командир и сохранение.** Поля `NA%`: `CASH`, `QQ20`, `CRGO`, `FIST`,
+   `TALLY`, `QQ14`, оборудование; свой формат с версией, валидацией, атомарной
+   записью. Не заявлять совместимость с оригиналом без проверки.
+2. T04 — вертикальный срез (Lave, рынок, прыжок, save/load).
+3. T06+ — геометрия, проекция, полёт, станция, стыковка, бой.
 
 ## Правила
 

@@ -40,6 +40,16 @@ Galactic hyperdrive делает `ROL` каждого байта на 1 (`ghy.as
 **НЕ ИЗУЧЕНО:** полный список полей `NA%` (cargo, equipment, legal status,
 rating, checksums). Нельзя предполагать современную структуру сохранения.
 
+## Рынок и трюм
+
+`variable/qq23.asm`: 17 записей по 4 байта — `base_price`, `byte1`
+(sign/unit/|factor|), `base_quantity`, `mask`.
+`variable/qq20.asm`: `SKIP 17` — количество каждого товара в трюме.
+`variable/avl.asm` (или общий `AVL`): 17 байт наличия; alien items всегда 0.
+`variable/qq26.asm`: один случайный байт на визит в систему (из `DORND`).
+`CASH` — `EQUD` в `na_per_cent-na2_per_cent.asm`, единицы — 0.1 Cr.
+`CRGO` — вместимость + 2: 22 для 20 т, 37 для 35 т.
+
 ## Временные ячейки 6502
 
 `P`, `Q`, `R`, `S`, `T`, `U`, `XX15..` — короткоживущие регистры/буферы.

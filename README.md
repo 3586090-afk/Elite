@@ -1,8 +1,9 @@
-# Elite → Rust: числовое ядро (этап T01)
+# Elite → Rust: числовое ядро и рынок (T01–T02)
 
-Порт детерминированной игровой логики Elite на Rust. На этом этапе — только
-числовое ядро: генератор случайных чисел, целочисленная математика и генерация
-систем галактики 0. Никаких окон, звука и ввода-вывода.
+Порт детерминированной игровой логики Elite на Rust. Сейчас готовы числовое
+ядро (RNG, целочисленная математика, генерация систем галактики 0) и рынок
+(цены, наличие, трюм, деньги, покупка/продажа). Окон, звука и ввода-вывода пока
+нет.
 
 ## Источник истины
 
@@ -76,14 +77,17 @@ index x y economy government tech population productivity
 
 ```
 Cargo.toml                              # workspace: members, resolver 2, lints
-crates/elite_core/                      # ядро: math, rng, universe (только std)
+crates/elite_core/                      # ядро: math, rng, universe, market (только std)
 crates/elite_core/tests/                # тесты против независимых фикстур
 crates/elite_core/tests/data/galaxy0_expected.rs          # 256 TT54-твистов (не систем)
 crates/elite_core/tests/data/galaxy0_systems_expected.rs # 256 систем по номеру системы
+crates/elite_core/tests/data/market_expected.rs          # QQ23 + 11 случаев цен/наличия
 crates/elite_app/                       # консольный отчёт ядра
 crates/elite_tools/                     # утилита dump-galaxy0
-docs/tasks/T01_numeric_core.md          # спека этапа
+docs/tasks/T01_numeric_core.md          # спека T01
+docs/tasks/T02_market.md                # спека T02
 docs/tests/galaxy0_and_rng_expected.json# эталонные значения для чтения человеком
+docs/tests/market_expected.json         # рыночные эталонные значения
 ```
 
 `Seeds::system_seeds(n)` — единственная публичная функция номера системы:
@@ -91,18 +95,26 @@ docs/tests/galaxy0_and_rng_expected.json# эталонные значения д
 галактики 0 = 28-й твист (`library/enhanced/main/variable/rupla.asm:70`:
 `System 7, Galaxy 0`).
 
+## Рынок (T02)
+
+`elite_core::market` содержит `QQ23` (17 товаров), `TT151`/`GVL`/`var`/`TNPR`,
+`CargoHold` (20/35 т, лимит 200 для kg/g/alien) и `Wallet` в десятых кредита.
+Это только ядро: экранов рынка ещё нет. Проверки — `cargo test --workspace`
+(26 тестов) и `docs/tasks/T02_VERIFY.ps1`.
+
 ## Статус этапа
 
-Этап T01 — каркас workspace и числовое ядро. Готово:
+T01 — каркас workspace и числовое ядро. T02 — рынок-ядро. Готово:
 
 * `DORND` / `DORND2`, `MULTU` / `SQUA2`, `SQRT(R Q)`;
 * твисты сидов (`TT54`), координаты, экономика, правительство, tech level,
   население и производительность (`TT24`);
 * галактика 0: 256 систем, якорь Lave (economy 5, government 3, tech level 5,
-  население 25 → 2.5 млрд, производительность 7000).
+  население 25 → 2.5 млрд, производительность 7000);
+* рынок: цены, наличие, покупка/продажа, трюм, деньги.
 
-Дальше по плану: графика/окно, корабль и физика, торговля и бой — поверх этого
-же ядра.
+Дальше: состояние командира и сохранение (T03), затем вертикальный срез и
+графика/полёт.
 
 ## Версии
 

@@ -11,10 +11,12 @@ elite-rust/
       src/math.rs            # MULTU, SQUA2, LL5
       src/rng.rs             # DORND / DORND2
       src/universe.rs        # TT54/TT20/TT24, сиды, координаты
+      src/market.rs          # QQ23/TT151/GVL/var/TNPR, CargoHold, Wallet
       tests/numeric_fixtures.rs
+      tests/market_fixtures.rs
       tests/data/*.rs        # независимые фикстуры
     elite_app/               # консольная точка входа T01
-    elite_tools/             # dump-galaxy0
+    elite_tools/             # dump-galaxy0 (lib + bin + test)
   docs/
   assets/                    # пока пусто/не создавался
 ```
@@ -41,8 +43,8 @@ elite-rust/
 
 ## Следующие слои (план)
 
-1. `market` — товары, цены, наличие, трюм, деньги.
-2. `commander` — состояние командира и сохранение.
+1. `market` — **готово** (T02).
+2. `commander` — состояние командира и сохранение; следующий шаг.
 3. `flight` — ориентация, скорость, локальные объекты.
 4. `render` — проекция и каркасы (в `elite_app`, не в ядре).
 5. `station`/`combat`/`ai` — после подтверждения правил по исходникам.

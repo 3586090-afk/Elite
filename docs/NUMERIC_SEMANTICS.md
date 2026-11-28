@@ -85,3 +85,21 @@ productivity = ((economy ^ 7) + 3) * (government + 4) * population * 8
 `Q` — младший. Реализован точный целочисленный корень:
 `s*s <= n < (s+1)*(s+1)` для `n = (R << 8) | Q`. Плавающая точка не
 используется.
+
+## Рынок
+
+Источники: `qq23.asm`, `var.asm`, `gvl.asm`, `tt151.asm`, `tnpr.asm`,
+`gcash.asm`, `lcash.asm`, `mcash.asm`, `tt219.asm`, `tt210.asm`.
+
+- `delta = economy * |factor|` — 8 бит (`var`).
+- `price = (base_price + (QQ26 & mask)) ± delta`, 8 бит (`TT151`;
+  отрицательный factor вычитает, положительный прибавляет).
+- `availability = (base_quantity + (QQ26 & mask)) ± delta`, 8 бит; если бит 7
+  установлен, наличие = 0; затем `& 0x3F` (`GVL`). Alien items = 0.
+- `unit_price_tenths = price * 4`; `total = qty * price * 4` по модулю 65536
+  (`GCASH`).
+- `CASH` — 4 байта в десятых кредита; `LCASH`/`MCASH` добавляют/вычитают
+  16-битную сумму.
+- `TNPR`: тонны — `qty + сумма(QQ20[0..12]) + 1 < CRGO` (`CRGO = capacity+2`);
+  kg/g/alien — `qty + QQ20[item] < 200`.
+- Cassette-продажа: всё или ничего, `AVL` не растёт.

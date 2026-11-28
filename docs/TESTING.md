@@ -34,13 +34,26 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T01_VERIFY.ps1"
   productivity 7000, `STATUS: core-online`.
 - `elite_tools dump-galaxy0` — 256 строк.
 
+## Результат T02 (2026-11-28)
+
+- `cargo fmt --check`, `cargo check --all-targets`,
+  `cargo clippy --all-targets --all-features -- -D warnings` — exit 0.
+- `cargo test --workspace` — **26 passed, 0 failed**:
+  12 numeric + 13 market + 1 dump_galaxy0.
+- `T02_VERIFY.ps1` — все 9 шагов exit 0, `T02 ACCEPT`.
+- `cargo test -p elite_core --test market_fixtures` — 13 passed.
+- Рынок проверен на 11 случаях economy/QQ26 (все 17 товаров), плюс покупка,
+  продажа, отказы, TNPR-границы, 16-битное переполнение GCASH.
+
 ## Происхождение фикстур
 
 | Файл | Содержимое | Происхождение |
 |---|---|---|
 | `tests/data/galaxy0_expected.rs` | 24 DORND, 14 LL5, 7 MULTU, 4 twist, 256 TT54-шагов | независимая Python-модель 6502-последовательностей |
 | `tests/data/galaxy0_systems_expected.rs` | 256 настоящих систем (4 twist/система) | та же модель, но с шагом `TT20` |
+| `tests/data/market_expected.rs` | таблица QQ23 + 11 случаев цен/наличия | независимая Python-модель `TT151`/`GVL`/`var` |
 | `docs/tests/galaxy0_and_rng_expected.json` | человекочитаемая копия старых данных | предыдущая итерация |
+| `docs/tests/market_expected.json` | человекочитаемая копия рыночных данных | та же Python-модель |
 
 **Важно:** фикстуры не генерируются кодом под тестом. Они получены отдельной
 моделью инструкций, поэтому тест — проверка совпадения, а не тавтология.
@@ -51,6 +64,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T01_VERIFY.ps1"
 - Нет запуска оригинального 6502-кода/эмулятора.
 - Нет сравнения с эталонным изображением или звуком.
 - Нет тестов полёта/станции/боя, потому что этих подсистем ещё нет.
+- Рынок проверен как ядро; экраны `TT167`/`TT213`/`TT219` не тестировались.
 
 ## Уровни проверки по заданию
 
