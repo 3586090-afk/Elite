@@ -43,7 +43,7 @@
 
 | Компонент | Файл | Статус |
 |---|---|---|
-| Рынок | `subroutine/tt151.asm`, `tt167.asm`, `tt213.asm`, `variable/qq23.asm` | не разобрано |
+| Рынок | `subroutine/tt151.asm`, `gvl.asm`, `var.asm`, `tnpr.asm`, `tt219.asm`, `tt210.asm`, `variable/qq23.asm` | ядро разобрано (T02); экраны `TT167`/`TT213` — нет |
 | Станция/стыковка | `subroutine/` docked-часть, `disc/docked` | не разобрано |
 | Сохранение/загрузка | `SVE`/`LOD`, `NA%` | не разобрано |
 | Бой | `killshp.asm`, `laser.asm`, `main_flight_loop_part_*` | не разобрано |
