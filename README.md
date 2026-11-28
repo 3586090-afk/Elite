@@ -1,9 +1,9 @@
-# Elite → Rust: числовое ядро и рынок (T01–T02)
+# Elite → Rust: ядро, рынок, командир (T01–T03)
 
 Порт детерминированной игровой логики Elite на Rust. Сейчас готовы числовое
-ядро (RNG, целочисленная математика, генерация систем галактики 0) и рынок
-(цены, наличие, трюм, деньги, покупка/продажа). Окон, звука и ввода-вывода пока
-нет.
+ядро (RNG, целочисленная математика, генерация систем галактики 0), рынок
+(цены, наличие, трюм, деньги, покупка/продажа) и состояние командира с
+собственным форматом сохранения. Окон, звука и ввода-вывода пока нет.
 
 ## Источник истины
 
@@ -82,12 +82,15 @@ crates/elite_core/tests/                # тесты против независ
 crates/elite_core/tests/data/galaxy0_expected.rs          # 256 TT54-твистов (не систем)
 crates/elite_core/tests/data/galaxy0_systems_expected.rs # 256 систем по номеру системы
 crates/elite_core/tests/data/market_expected.rs          # QQ23 + 11 случаев цен/наличия
+crates/elite_core/src/commander.rs      # Commander: поля NA%, jameson()
+crates/elite_core/src/save.rs           # свой формат v1: ELRS + FNV-1a
 crates/elite_app/                       # консольный отчёт ядра
 crates/elite_tools/src/lib.rs           # формат строки дампа: dump_line / dump_galaxy0
 crates/elite_tools/src/main.rs          # CLI dump-galaxy0
 crates/elite_tools/tests/dump_galaxy0.rs# проверка 256 строк дампа
 docs/tasks/T01_numeric_core.md          # спека T01
 docs/tasks/T02_market.md                # спека T02
+docs/tasks/T03_commander_save.md        # спека T03
 docs/tests/galaxy0_and_rng_expected.json# эталонные значения для чтения человеком
 docs/tests/market_expected.json         # рыночные эталонные значения
 ```
@@ -104,19 +107,27 @@ docs/tests/market_expected.json         # рыночные эталонные з
 Это только ядро: экранов рынка ещё нет. Проверки — `cargo test --workspace`
 (26 тестов) и `docs/tasks/T02_VERIFY.ps1`.
 
+## Командир и сохранение (T03)
+
+`elite_core::commander` содержит `Commander` (JAMESON, Lave, CASH, fuel,
+cargo, lasers, equipment, FIST/TALLY/SVC). `elite_core::save` — собственный
+формат v1 (`ELRS`, version, payload, FNV-1a), с валидацией и отказами на
+битом входе. Это не оригинальный `NA%`; совместимость не заявляется.
+
 ## Статус этапа
 
-T01 — каркас workspace и числовое ядро. T02 — рынок-ядро. Готово:
+T01 — каркас workspace и числовое ядро. T02 — рынок-ядро. T03 — командир и
+свой save. Готово:
 
 * `DORND` / `DORND2`, `MULTU` / `SQUA2`, `SQRT(R Q)`;
 * твисты сидов (`TT54`), координаты, экономика, правительство, tech level,
   население и производительность (`TT24`);
 * галактика 0: 256 систем, якорь Lave (economy 5, government 3, tech level 5,
   население 25 → 2.5 млрд, производительность 7000);
-* рынок: цены, наличие, покупка/продажа, трюм, деньги.
+* рынок: цены, наличие, покупка/продажа, трюм, деньги;
+* командир и сохранение своего формата.
 
-Дальше: состояние командира и сохранение (T03), затем вертикальный срез и
-графика/полёт.
+Дальше: T04 — вертикальный срез (рынок, прыжок, save/load), затем T05/T06.
 
 ## Версии
 

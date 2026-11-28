@@ -34,6 +34,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T01_VERIFY.ps1"
   productivity 7000, `STATUS: core-online`.
 - `elite_tools dump-galaxy0` — 256 строк.
 
+## Результат T03 (2026-11-28)
+
+- `cargo fmt --check`, `cargo check --all-targets`,
+  `cargo clippy --all-targets --all-features -- -D warnings` — exit 0.
+- `cargo test --workspace` — **39 passed, 0 failed**:
+  12 numeric + 13 market + 13 commander/save + 1 dump_galaxy0.
+- `T03_VERIFY.ps1` — 8/8 exit 0, `T03 ACCEPT`.
+- `cargo test -p elite_core --test commander_save` — 13 passed.
+- Проверены defaults JAMESON, round-trip, детерминизм, 6 классов ошибок,
+  битый checksum/magic/version/длина, cargo 20/35 и лимит 200.
+- Запись в файл и атомарность — T04, не T03.
+
 ## Результат T02 (2026-11-28)
 
 - `cargo fmt --check`, `cargo check --all-targets`,
@@ -65,6 +77,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T01_VERIFY.ps1"
 - Нет сравнения с эталонным изображением или звуком.
 - Нет тестов полёта/станции/боя, потому что этих подсистем ещё нет.
 - Рынок проверен как ядро; экраны `TT167`/`TT213`/`TT219` не тестировались.
+- Save проверен как кодек; файловая запись/атомарность не тестировались.
 
 ## Уровни проверки по заданию
 

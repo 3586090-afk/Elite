@@ -40,8 +40,8 @@
 |---|---|---|---|---|
 | T01 | Каркас workspace + числовое ядро (RNG, MULTU/SQUA2/LL5, TT54/TT20/TT24) | `docs/tasks/T01_numeric_core.md` | **ACCEPT 28.11.2026** (`T01_VERIFY.ps1`: 9/9 exit 0) | `docs/tasks/T01_VERIFY.ps1` |
 | T02 | Рынок: `QQ23`, `QQ26`, `TT151`/`GVL`/`var`/`tnpr`, покупка/продажа | `docs/tasks/T02_market.md` | **ACCEPT 28.11.2026** (`T02_VERIFY.ps1`: 9/9 exit 0) | `docs/tasks/T02_VERIFY.ps1` |
-| T03 | Сохранение/загрузка (свой формат + версия + устойчивость к порче) | — | READY (спека не написана) | — |
-| T04 | Вертикальный срез: старт, состояние командира, экран рынка, прыжок, сохранение | — | BLOCKED by T03 | — |
+| T03 | Сохранение/загрузка (свой формат + версия + устойчивость к порче) | `docs/tasks/T03_commander_save.md` | **ACCEPT 28.11.2026** (`T03_VERIFY.ps1`: 8/8 exit 0) | `docs/tasks/T03_VERIFY.ps1` |
+| T04 | Вертикальный срез: старт, состояние командира, экран рынка, прыжок, сохранение | — | **READY** (blocked_by T03 снят) | — |
 
 ## Готово к работе (сделал лид)
 
@@ -56,7 +56,8 @@
   `dump-galaxy0`, проверка первых строк дампа в `T01_VERIFY.ps1`.
 - T02: `crates/elite_core/src/market.rs`, 13 тестов, независимая фикстура
   `market_expected.rs` (11 случаев economy/QQ26), `T02_VERIFY.ps1`.
-- Всего `cargo test --workspace`: 26 тестов.
+- Всего `cargo test --workspace`: 39 тестов.
+- T03: `commander.rs`, `save.rs`, 13 тестов, формат `ELRS` v1; `T03_VERIFY.ps1`.
 
 ## Якорь подлинности
 

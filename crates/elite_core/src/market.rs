@@ -385,6 +385,33 @@ impl CargoHold {
         Self::new(EXTENDED_CAPACITY)
     }
 
+    /// Собрать трюм из сохранённого массива `QQ20`.
+    ///
+    /// Вместимость допускает только 20 т и 35 т; тоннажные товары 0..12 не
+    /// должны превышать вместимость, товары 13..16 — предел 200 из `tnpr`.
+    /// Паники нет: проверка идёт до записи.
+    pub fn from_amounts(capacity: u8, amounts: [u8; ITEM_COUNT]) -> Result<Self, CargoError> {
+        if capacity != STANDARD_CAPACITY && capacity != EXTENDED_CAPACITY {
+            return Err(CargoError::BadCapacity);
+        }
+
+        let mut total: u16 = 0;
+        for &amount in amounts.iter().take(13) {
+            total += u16::from(amount);
+        }
+        if total > u16::from(capacity) {
+            return Err(CargoError::Overloaded);
+        }
+
+        for &amount in amounts.iter().skip(13) {
+            if amount >= SPECIAL_CARGO_LIMIT {
+                return Err(CargoError::SpecialLimit);
+            }
+        }
+
+        Ok(Self { capacity, amounts })
+    }
+
     pub fn capacity(&self) -> u8 {
         self.capacity
     }
@@ -468,6 +495,17 @@ impl Wallet {
     pub fn credit(&mut self, amount: u16) {
         self.cash_tenths = self.cash_tenths.wrapping_add(u32::from(amount));
     }
+}
+
+/// Ошибка сборки трюма из сохранённого массива `QQ20`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CargoError {
+    /// Вместимость не 20 и не 35.
+    BadCapacity,
+    /// Сумма тоннажных товаров 0..12 больше вместимости.
+    Overloaded,
+    /// Товар 13..16 достигает предела 200 из `tnpr`.
+    SpecialLimit,
 }
 
 /// Ошибка сделки; соответствует веткам отказа `TT219`/`TT210`.

@@ -12,8 +12,11 @@ elite-rust/
       src/rng.rs             # DORND / DORND2
       src/universe.rs        # TT54/TT20/TT24, сиды, координаты
       src/market.rs          # QQ23/TT151/GVL/var/TNPR, CargoHold, Wallet
+      src/commander.rs       # NA%: CASH, fuel, cargo, lasers, equipment
+      src/save.rs            # свой формат v1: ELRS + FNV-1a
       tests/numeric_fixtures.rs
       tests/market_fixtures.rs
+      tests/commander_save.rs
       tests/data/*.rs        # независимые фикстуры
     elite_app/               # консольная точка входа T01
     elite_tools/             # dump-galaxy0 (lib + bin + test)
@@ -44,8 +47,8 @@ elite-rust/
 ## Следующие слои (план)
 
 1. `market` — **готово** (T02).
-2. `commander` — состояние командира и сохранение; следующий шаг.
-3. `flight` — ориентация, скорость, локальные объекты.
+2. `commander`/`save` — **готово** (T03); свой формат, не оригинальный `NA%`.
+3. `app` — вертикальный срез (T04): рынок, прыжок, save/load.
 4. `render` — проекция и каркасы (в `elite_app`, не в ядре).
 5. `station`/`combat`/`ai` — после подтверждения правил по исходникам.
 

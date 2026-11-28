@@ -19,7 +19,8 @@
 | Полёт | `.../main_flight_loop_part_*_of_16.asm` | `M%` | главный цикл | `elite_core::flight` | не начато |
 | Станция/стыковка | `.../` docked + station | `TT102`, docked | стыковка | `elite_core::station` | не начато |
 | Бой | `.../killshp.asm`, `laser.asm`, `main_flight_loop` | `killshp`, `laser` | повреждения/лазеры | `elite_core::combat` | не начато |
-| Сохранения | `.../SVE`, `LOD`, `NA%` | `SVE`, `LOD` | формат командира | `elite_core::save` | не начато |
+| Сохранения (свой формат) | `.../SVE`, `LOD`, `NA%` | `SVE`, `LOD` | состояние командира | `elite_core::save` | **готово, тесты** (не совместим с оригиналом) |
+| Оригинальный формат `NA%` | `.../variable/na_per_cent-na2_per_cent.asm` | `NA%` | байтовый формат/checksums | `save`/`tools` | не начато |
 
 ## Правило
 

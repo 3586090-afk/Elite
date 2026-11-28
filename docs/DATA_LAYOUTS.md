@@ -50,6 +50,21 @@ rating, checksums). Нельзя предполагать современную
 `CASH` — `EQUD` в `na_per_cent-na2_per_cent.asm`, единицы — 0.1 Cr.
 `CRGO` — вместимость + 2: 22 для 20 т, 37 для 35 т.
 
+## Собственный save v1 (T03)
+
+```
+0  4  "ELRS"
+4  1  version = 1
+5  2  payload_len u16 LE
+7  N  payload
+7+N 4  FNV-1a u32 LE
+```
+
+Payload: `name_len` + name (1..7 ASCII), galaxy, system_x, system_y,
+cash u32, fuel, cargo_capacity (20/35), 17 cargo amounts, 4 lasers,
+missiles, legal_status, kills u16, equipment, save_count.
+`payload_len = 37 + name_len` (38..44). Это **не** оригинальный `NA%`.
+
 ## Временные ячейки 6502
 
 `P`, `Q`, `R`, `S`, `T`, `U`, `XX15..` — короткоживущие регистры/буферы.

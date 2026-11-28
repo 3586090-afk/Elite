@@ -10,9 +10,12 @@
   `TT151`/`GVL`/`var`, наличие, цены, трюм, деньги, покупка/продажа.
 - `cargo fmt --check`, `cargo check --all-targets`,
   `cargo clippy --all-targets --all-features -- -D warnings` — exit 0.
-- `cargo test --workspace` — **26 тестов, 0 failed**:
+- **T03 ACCEPT** (`docs/tasks/T03_VERIFY.ps1`, 8/8 exit 0): командир,
+  собственный формат сохранения v1, валидация, 13 тестов.
+- `cargo test --workspace` — **39 тестов, 0 failed**:
   - 12 numeric (`numeric_fixtures.rs`);
   - 13 market (`market_fixtures.rs`);
+  - 13 commander/save (`commander_save.rs`);
   - 1 `dump_galaxy0` (`elite_tools/tests`).
 - `elite_app`: `Lave: system 7`, seeds `AD38 149C 151D`, `(20, 173)`,
   economy 5, government 3, tech level 5, population 25, productivity 7000,
@@ -36,6 +39,21 @@
 Фикстура: `docs/tests/market_expected.json` и
 `crates/elite_core/tests/data/market_expected.rs` — независимая Python-модель
 `TT151`/`GVL`/`var` (11 случаев economy/QQ26, 17 товаров).
+
+## T03: что именно реализовано
+
+`crates/elite_core/src/commander.rs`:
+- `Commander` с полями `NA%`: имя, galaxy, (x,y), CASH, fuel, CargoHold,
+  lasers[4], NOMSL, FIST, TALLY, equipment, SVC;
+- `jameson()` — JAMESON, Lave (20,173), 1000 десятых, fuel 70, 20 т,
+  front pulse 15, missiles 3, legal 0, kills 0, equipment 0, save 128;
+- `validate()`, `has_equipment`/`set_equipment`, `CommanderError`.
+
+`crates/elite_core/src/save.rs`:
+- свой формат v1: `ELRS` + version 1 + `u16` payload_len + payload + FNV-1a;
+- payload 38..44 байта; `SaveGame::{new,to_bytes,from_bytes}`;
+- отказы `BadMagic`, `UnsupportedVersion`, `Truncated`, `BadLength`,
+  `BadChecksum`, `BadCommander`; на любом входе без паник.
 
 ## Реализовано частично
 
@@ -68,6 +86,7 @@
 
 ## Следующая конкретная задача
 
-**T03 — состояние командира и сохранение:** `CASH`, `QQ20`, `CRGO`, `FIST`,
-`TALLY`, топливо, оборудование; свой формат с версией, валидацией и атомарной
-записью. Затем T04 — вертикальный срез (Lave, рынок, прыжок, save/load).
+**T04 — вертикальный срез:** `elite_app` на реальных данных T01–T03: стартовый
+Jameson, Lave, экран рынка, покупка/продажа, выбор достижимой системы,
+прыжок, сохранение/загрузка своего формата. Затем T05 (имена/ghy) и T06
+(геометрия/проекция).
