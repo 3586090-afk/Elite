@@ -45,6 +45,7 @@
 | T04 | Вертикальный срез: старт, состояние командира, экран рынка, прыжок, сохранение | `docs/tasks/T04_vertical_slice.md` | **ACCEPT 29.11.2026** (`T04_VERIFY.ps1`: 13/13 exit 0) | `docs/tasks/T04_VERIFY.ps1` |
 | T05 | Имена систем (`cpl`/`QQ16`) и galactic hyperdrive (`ghy`) | `docs/tasks/T05_names_galactic.md` | **ACCEPT 29.11.2026** (`T05_VERIFY.ps1`: 10/10 exit 0) | `docs/tasks/T05_VERIFY.ps1` |
 | T06 | Геометрия кораблей и проекция одного объекта | `docs/tasks/T06_geometry.md` (REVISION 2) | **ACCEPT 29.11.2026** (`T06_VERIFY.ps1`: 16/16 exit 0) | `docs/tasks/T06_VERIFY.ps1` |
+| T07 | Полёт: углы alpha/beta, поворот (MVS4), нормализация (NORM), скорость и движение (MVEIT) | `docs/tasks/T07_flight.md` (REVISION 1) | **В РАБОТЕ**: спека, фикстура и `T07_VERIFY.ps1` готовы, исполнитель — Qwen coder | `docs/tasks/T07_VERIFY.ps1` |
 
 ## Готово к работе (сделал лид)
 
@@ -118,12 +119,14 @@ TT54/TT24 либо в чтении ассемблера.
   чат может потребоваться только если менять список моделей; смена `baseURL`
   подхватывается без рестарта DSH (проверено тест-спавном).
 
-### Следующие шаги (T06 закрыт)
+### Следующие шаги (T06 закрыт, T07 в работе)
 
 1. **T06-A/B/C — DONE, `T06_VERIFY.ps1` 16/16 exit 0, T06 ACCEPT 29.11.2026**
-   (см. `docs/STATUS.md`; коммиты `022dd13`, `fb6d1bf` и финальный T06-C).
-2. Следующая тема ещё не специфицирована (полёт/станция/бой/карты/пиксельная
-   отрисовка). Исполнитель — Qwen coder (Strata), маршрут см. выше.
+   (см. `docs/STATUS.md`; коммиты `022dd13`, `fb6d1bf`, `3dcc787`).
+2. **T07** — спека `docs/tasks/T07_flight.md`, независимая модель
+   `docs/tasks/T07_gen_flight.py`, фикстура
+   `crates/elite_core/tests/data/flight_expected.rs`, приёмка
+   `docs/tasks/T07_VERIFY.ps1`. Исполнитель — Qwen coder (Strata).
 
 ### Напоминание исполнителям
 

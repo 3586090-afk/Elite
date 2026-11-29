@@ -197,5 +197,8 @@ render_scenes.rs` — 6, плюс `--scene front` в `demo_and_cli.rs`.
   в `crates/elite_core/src/ships.rs`; 12 тестов сверяют сцены с фикстурой.
 - T06-C: `crates/elite_app/src/render.rs`, тесты `render_scenes.rs`,
   `elite_app --scene <name>`.
-- Следующая тема ещё не специфицирована: полёт/станция/бой/карты/пиксельная
-  отрисовка. Исполнитель — Qwen coder (Strata), см. `docs/ORCHESTRATION.md`.
+- **Следующая задача — T07** (`docs/tasks/T07_flight.md`, REVISION 1): углы
+  alpha/beta, поворот ориентации (MVS4), нормализация (NORM), скорость и
+  движение вперёд (MVEIT), демо `elite_app --flight`; приёмка
+  `docs/tasks/T07_VERIFY.ps1` и независимая фикстура `flight_expected.rs`.
+  Исполнитель — Qwen coder (Strata), см. `docs/ORCHESTRATION.md`.
