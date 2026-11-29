@@ -39,6 +39,7 @@ C:\Users\Darlock\Desktop\Elit NEW\elite-source-code-library-main
 ```powershell
 cargo test --workspace                                    # тесты ядра
 cargo run -p elite_app                                    # отчёт ядра (Lave, DORND)
+cargo run -p elite_app -- --voice                         # голосовой режим (T08)
 cargo run -p elite_tools -- dump-galaxy0                  # дамп 256 систем
 cargo run -p elite_tools                                    # подсказка, код возврата 2
 ```
@@ -51,6 +52,13 @@ cargo check --all-targets
 cargo clippy --all-targets --all-features -- -D warnings
 powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T01_VERIFY.ps1"
 ```
+
+Голосовое управление (T08): `cargo run -p elite_app -- --voice` поднимает TCP
+`127.0.0.1:47890`; мост `docs/tasks/voice_bridge.py` (Vosk ru small, модель в
+`..\_setup\voice\models\vosk-model-small-ru-0.22`, запускать
+`..\_setup\voice\venv\Scripts\python.exe`) шлёт команды `dock/ecm/missile/fire/repair`,
+`jump N`, `buy I Q`, `save elite.sav`. Проверка моста без микрофона:
+`python docs\tasks\voice_bridge.py --dry-run < docs\tasks\T08_phrases.txt`.
 
 ## Что делает приложение
 

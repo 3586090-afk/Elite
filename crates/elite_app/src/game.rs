@@ -197,6 +197,7 @@ pub struct Game {
     current_system: u8,
     market: Market,
     rng: Rng,
+    docked: bool,
     systems: Vec<SystemInfo>,
 }
 
@@ -237,6 +238,7 @@ impl Game {
             current_system,
             market,
             rng: Rng::with_default_seed(),
+            docked: false,
             systems,
         })
     }
@@ -256,6 +258,17 @@ impl Game {
     #[must_use]
     pub fn market(&self) -> &Market {
         &self.market
+    }
+
+    /// Стыковка со станцией T08: пока только флаг (станции ещё нет).
+    pub fn dock(&mut self) {
+        self.docked = true;
+    }
+
+    /// Пристыкован ли командир.
+    #[must_use]
+    pub fn docked(&self) -> bool {
+        self.docked
     }
 
     /// Номер текущей системы.
@@ -363,6 +376,8 @@ impl Game {
         // систему уменьшает юридический статус вдвое, `LSR FIST`.
         self.commander.legal_status >>= 1;
 
+        self.docked = false;
+
         Ok(JumpOutcome {
             from,
             to: target,
@@ -411,7 +426,7 @@ impl Game {
         let population_whole = data.population / 10;
         let population_tenth = data.population % 10;
 
-        format!(
+        let mut text = format!(
             "Командир {} (галактика {})\n\
              Текущая система: {} в ({}, {})\n\
              \x20 экономика {}, правительство {}, tech level {}, население {}.{} млрд\n\
@@ -433,7 +448,11 @@ impl Game {
             commander.cargo.capacity(),
             commander.legal_status,
             commander.kills,
-        )
+        );
+        if self.docked {
+            text.push_str("\n  DOCKED");
+        }
+        text
     }
 
     /// Текст рынка: номер, товар, единица, цена в Cr, наличие, запас в трюме.

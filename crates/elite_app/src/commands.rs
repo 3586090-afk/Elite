@@ -31,6 +31,16 @@ pub enum Command {
     Save { path: PathBuf },
     /// Загрузка из файла своего формата.
     Load { path: PathBuf },
+    /// ECM (заглушка T08).
+    Ecm,
+    /// Пуск ракеты (заглушка T08).
+    Missile,
+    /// Лазер (заглушка T08).
+    Fire,
+    /// Стыковка со станцией (T08).
+    Dock,
+    /// Ремонт (заглушка T08).
+    Repair,
     /// Справка.
     Help,
     /// Выход.
@@ -140,6 +150,11 @@ pub fn parse(line: &str) -> Result<Command, CommandError> {
         "load" => Ok(Command::Load {
             path: parse_path(words)?,
         }),
+        "ecm" => Ok(Command::Ecm),
+        "missile" => Ok(Command::Missile),
+        "fire" => Ok(Command::Fire),
+        "dock" => Ok(Command::Dock),
+        "repair" => Ok(Command::Repair),
         other => Err(CommandError::Unknown(other.to_string())),
     }
 }
@@ -234,6 +249,13 @@ pub fn execute(game: &mut Game, command: &Command) -> CommandOutcome {
             }
             Err(error) => CommandOutcome::print(format!("Ошибка загрузки: {error}")),
         },
+        Command::Dock => {
+            game.dock();
+            CommandOutcome::print("DOCKED".to_string())
+        }
+        Command::Ecm | Command::Missile | Command::Fire | Command::Repair => {
+            CommandOutcome::print("not available in this build".to_string())
+        }
     }
 }
 
@@ -250,6 +272,11 @@ pub fn help_text() -> String {
   jump <система>      прыжок в систему (номер из nav)
   save <файл>         сохранить в свой формат ELRS
   load <файл>         загрузить сохранение
+  ecm                 ECM (заглушка T08)
+  missile             пуск ракеты (заглушка T08)
+  fire                лазер (заглушка T08)
+  dock                стыковка (DOCKED)
+  repair              ремонт (заглушка T08)
   help                эта справка
   quit                выход"
         .to_string()

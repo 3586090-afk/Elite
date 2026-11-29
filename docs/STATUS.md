@@ -25,18 +25,25 @@
   (15 вершин / 20 рёбер / 7 нормалей), проекция с normalise/z>=4, отсечение
   всего корабля (45° FOV), back-face culling, 9 детерминированных сцен и
   `elite_app --scene <name>`; все числа сверяются с независимой Python-моделью.
+- **T07 ACCEPT** (`docs/tasks/T07_VERIFY.ps1`, 14/14 exit 0): полёт — alpha/beta,
+  поворот ориентации (MVS4), нормализация (NORM), скорость и движение (MVEIT),
+  детерминированное демо `elite_app --flight`; 10 фикстурных тестов полёта
+  (`flight_expected.rs`) + 5 тестов демо.
+- **T08 ACCEPT** (`docs/tasks/T08_VERIFY.ps1`, 15/15 exit 0): голосовое управление —
+  Python-мост Vosk (ru small) -> TCP `127.0.0.1:47890` -> `elite_app --voice`
+  (stdin+TCP через mpsc, деградация `voice: unavailable`); `voice.rs`,
+  команды `dock/ecm/missile/fire/repair`, флаг `DOCKED`; 6 тестов `tests/voice.rs`;
+  мост `docs/tasks/voice_bridge.py` (`--dry-run` — 21/21 строк), модель в
+  `_setup\voice\models\vosk-model-small-ru-0.22`.
 - Все приёмки прогоняются одной командой:
   `powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T05_VERIFY.ps1"`
   (внутри вызывает `T04_VERIFY.ps1`, а тот — `T01`–`T03`).
-- `cargo test --workspace` — **102 теста, 0 failed**:
-  - 12 numeric (`numeric_fixtures.rs`);
-  - 13 market (`market_fixtures.rs`);
-  - 13 commander/save (`commander_save.rs`);
-  - 13 names (`names_fixtures.rs`);
-  - 12 ship geometry (`ship_geometry.rs`);
+- `cargo test --workspace` — **123 теста, 0 failed**:
+  - 12 numeric, 13 market, 13 commander/save, 13 names, 12 ship geometry,
+    10 flight (`flight_fixtures.rs`);
   - 1 `dump_galaxy0` (`elite_tools/tests`);
-  - 38 `elite_app` (5 start/market, 9 nav/jump, 9 trading, 6 save/load,
-    6 render scenes, 3 demo/CLI).
+  - 49 `elite_app` (5 start/market, 9 nav/jump, 9 trading, 6 save/load,
+    6 render scenes, 3 demo/CLI, 5 flight demo, 6 voice);
 - `elite_app`: без аргументов — отчёт T01 (`Lave: system 7`, `STATUS: core-online`);
   `--play` — интерактивный срез; `--demo` — сценарий, `STATUS: t04-demo-ok`.
 - `elite_tools dump-galaxy0`: 256 строк, система 0 — `0 2 90 …`,
@@ -148,18 +155,41 @@ render_scenes.rs` — 6, плюс `--scene front` в `demo_and_cli.rs`.
 Фикстура генерируется независимой Python-моделью `T06_gen_projection.py`
 (`--check` в приёмке).
 
+## T07: что именно реализовано
+
+`crates/elite_core/src/flight.rs`: углы alpha/beta, `Matrix3`-поворот MVS4,
+нормализация NORM, скорость DELTA и перемещение MVEIT; независимая фикстура
+`crates/elite_core/tests/data/flight_expected.rs` (8 тиков), тесты
+`flight_fixtures.rs` (10) и `crates/elite_app/tests/flight_demo.rs` (5).
+`elite_app --flight` печатает 8 тиков и `STATUS: t07-flight-ok`.
+
+## T08: что именно реализовано
+
+`crates/elite_app/src/voice.rs`: `VOICE_PORT = 47890`, `VoiceServer`/`spawn_server_on`,
+`normalize_phrase` (ASCII-фразы, кириллица -> None); `commands.rs` — варианты
+`Ecm/Missile/Fire/Dock/Repair` и точные ответы `DOCKED` / `not available in this
+build`; `game.rs` — флаг `docked` (+ сброс при успешном jump) и строка `DOCKED` в
+статусе; `main.rs --voice` — stdin+TCP через `std::sync::mpsc`, EOF stdin не
+завершает игру при живом TCP.
+
 ## Реализовано частично
 
 - Рынок: ядро T02 и текстовый CLI-экран; экранов `TT167`/`TT213`/`TT219` нет.
 - Есть одно состояние командира в памяти/файле; торговля между системами
   работает в рамках одного запуска.
 - Имена систем есть в ядре (T05), но CLI показывает номер, а не имя.
-- Нет полёта, станции, боя, рендеринга, звука, карт.
+- Полёт есть как детерминированное демо T07 (`--flight`), интерактивной 3D-камеры
+  ещё нет.
+- Голосовые команды T08 для боя/ракет/ECM/ремонта — заглушки; `dock` — только флаг
+  `DOCKED`.
+- Нет станции, боя, интерактивного рендеринга, звука и карт.
 
 ## Заглушки
 
 - `elite_tools` — `dump-galaxy0`; без подкоманды exit 2.
 - `elite_app --play` — только станционное меню: рынок, статус, прыжок, файлы.
+- `ecm`/`missile`/`fire`/`repair` — `not available in this build` (DEVIATION T08-1);
+  `dock` ставит флаг `DOCKED` без станции (T08-4).
 
 ## История REWORK
 
@@ -188,17 +218,9 @@ render_scenes.rs` — 6, плюс `--scene front` в `demo_and_cli.rs`.
 
 ## Следующая конкретная задача
 
-**T06 ACCEPT (29.11.2026)**: `docs/tasks/T06_VERIFY.ps1` — 16/16 exit 0,
-`cargo test --workspace` — 102 теста, 0 failed; `cargo fmt --check` и
-`clippy -D warnings` — exit 0.
+**T08 ACCEPT (29.11.2026)**: `docs/tasks/T08_VERIFY.ps1` — 15/15 exit 0,
+`cargo test --workspace` — 123 теста, 0 failed; fmt/check/clippy — exit 0.
+Следующая задача — по `docs/ROADMAP.md` (станция/бой/интерактивный полёт), спека
+ещё не написана.
 
-- T06-A: точные данные Viper, `face_centroid`, независимая фикстура (9 сцен).
-- T06-B: `project_ship`, `normalise_point`, `tdiv`, `scene_pose`, матрицы —
-  в `crates/elite_core/src/ships.rs`; 12 тестов сверяют сцены с фикстурой.
-- T06-C: `crates/elite_app/src/render.rs`, тесты `render_scenes.rs`,
-  `elite_app --scene <name>`.
-- **Следующая задача — T07** (`docs/tasks/T07_flight.md`, REVISION 1): углы
-  alpha/beta, поворот ориентации (MVS4), нормализация (NORM), скорость и
-  движение вперёд (MVEIT), демо `elite_app --flight`; приёмка
-  `docs/tasks/T07_VERIFY.ps1` и независимая фикстура `flight_expected.rs`.
-  Исполнитель — Qwen coder (Strata), см. `docs/ORCHESTRATION.md`.
+- T06-A/B/C и T07 — DONE/ACCEPT (см. «Работает и проверено» и `docs/ORCHESTRATION.md`).

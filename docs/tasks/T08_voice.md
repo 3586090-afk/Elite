@@ -1,6 +1,6 @@
 # T08 — Голосовое управление (микрофон + распознавание речи)
 
-**REVISION 1** (29.11.2026). Этап: после T07. Приёмка: `docs/tasks/T08_VERIFY.ps1`.
+**REVISION 2** (29.11.2026). Этап: после T07. Приёмка: `docs/tasks/T08_VERIFY.ps1`.
 Keyboard-управление остаётся прежним; голос **дублирует** те же команды.
 
 ## 0. Факты среды (проверено)
@@ -100,3 +100,47 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T08_VERIFY.ps1"
 ```
 
 Итог: `T08 ACCEPT` и exit 0 только если все шаги 0.
+
+## 7. REVISION 2: точный контракт реализации
+
+Уточнение §1–§6 без изменений — фактический контракт приёмки T08.
+
+**Архитектура.** Мост `voice_bridge.py` (Python/Vosk) -> TCP `127.0.0.1:47890` -> `elite_app --voice`.
+В этом режиме stdin и TCP читаются параллельно (поток на источник + `std::sync::mpsc`).
+При успешном bind EOF на stdin **не** завершает игру: выход только по `quit` (stdin или TCP),
+сообщение ровно `voice: listening on 127.0.0.1:47890`. При занятом порте — `voice: unavailable`
+и обычный stdin-цикл (там EOF завершает игру).
+
+**API `crates/elite_app/src/voice.rs`.** `VOICE_PORT = 47890`; `VoiceServer::{bind, bind_on(port),
+local_addr, serve(self, handler) -> !}`; `spawn_server(handler) -> Option<JoinHandle<()>>`;
+`spawn_server_on(port, handler) -> Option<JoinHandle<()>>`; `normalize_phrase(&str) ->
+Option<&'static str>` — только ASCII-фразы (ecm / ecm system / anti-missile[…]; missile /
+launch missile / fire missile; fire / open fire / laser; dock / docking; hyperspace / jump /
+hyperjump; repair; market / status / nav / chart / help / quit / exit / save / load). Кириллица ->
+`None` (DEVIATION T08-3).
+
+**`commands.rs`.** `Command::{Ecm, Missile, Fire, Dock, Repair}`; парсинг слов ecm / missile /
+fire / dock / repair. `dock` вызывает `Game::dock()` и печатает ровно `DOCKED`; ecm / missile /
+fire / repair — ровно `not available in this build` (DEVIATION T08-1).
+
+**`game.rs`.** Флаг `docked`, методы `docked()` / `dock()`; `status_text` содержит `DOCKED`;
+успешный jump сбрасывает флаг (DEVIATION T08-4: стыковка — только флаг, без станции).
+
+**`main.rs`.** Режим `--voice`; неизвестная voice-строка -> `voice: unknown phrase "<строка>"`;
+`--play/--demo/--scene/--flight/--help`/без аргументов не меняются.
+
+**Мост `docs/tasks/voice_bridge.py`.** `--dry-run` читает фразы из stdin (UTF-8), печатает по
+одной команде на строку, неизвестное -> `voice: unknown phrase "<исходная строка>"`; числа:
+цифры 0..255 и слова ru ноль..десять, en zero..ten; live — Vosk ru small, модель по умолчанию
+`_setup/voice/models/vosk-model-small-ru-0.22`, отправка команд по TCP, при недоступном TCP —
+`voice: game not listening on <host>:<port>` и продолжение; T08-5: dry-run понимает ru+en,
+live-распознавание — ru.
+
+**Тесты `crates/elite_app/tests/voice.rs`** (>= 5): normalize_phrase; unknown; TCP dock ->
+`DOCKED`; занятый порт; регрессия клавиатурных команд; флаг dock/jump.
+
+**Приёмка.** `powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T08_VERIFY.ps1"`:
+файлы, clean (нет float/unsafe/внешних deps), fmt/check/clippy/build, voice-тесты >= 5,
+`voice_bridge.py --dry-run` — точное совпадение 21 строки, keyboard-smoke, voice-degrade
+(занятый порт -> `voice: unavailable`), voice-smoke (TCP dock -> `DOCKED`), регрессии
+T05/T06/T07; итог `T08 ACCEPT`, exit 0.

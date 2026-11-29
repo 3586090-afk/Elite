@@ -5,10 +5,13 @@
 //! * `--demo` — неинтерактивный сценарий на реальных данных;
 //! * `--scene <name>` — отчёт сцены проекции (T06);
 //! * `--flight` — flight demo (T07);
+//! * `--voice` — голосовой канал T08 (stdin + TCP 127.0.0.1:47890);
 //! * `--help` — справка.
 
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
+use std::sync::mpsc;
+use std::thread;
 
 use elite_app::commands::{execute, parse};
 use elite_app::demo::run_demo;
@@ -34,6 +37,7 @@ fn main() -> ExitCode {
         Some("--demo" | "demo") => run_demo_mode(),
         Some("--scene" | "scene") => run_scene_mode(args.get(1).map(String::as_str)),
         Some("--flight" | "flight") => run_flight_mode(),
+        Some("--voice" | "voice") => run_voice(),
         Some(other) => {
             eprintln!("Неизвестный аргумент: {other}");
             print_usage();
@@ -52,6 +56,7 @@ Elite — вертикальный срез T04 (Lave, рынок, прыжок,
   cargo run -p elite_app -- --play       интерактивная консольная игра
   cargo run -p elite_app -- --demo       неинтерактивный сценарий
   cargo run -p elite_app -- --flight       deterministic flight demo (T07)
+  cargo run -p elite_app -- --voice       голосовой TCP-канал (T08)
   cargo run -p elite_app -- --scene <name>   scene report: front, rear, near, side, outside_fov_x, far, behind, yaw_45, pitch_minus_45
   cargo run -p elite_app -- --help       эта справка"
     );
@@ -126,6 +131,104 @@ fn run_play() -> ExitCode {
                 }
             }
             Err(error) => println!("{error}"),
+        }
+    }
+
+    ExitCode::SUCCESS
+}
+
+/// Сообщение в главный цикл `--voice`: строка stdin, EOF на stdin или
+/// распознанная фраза из TCP.
+enum Message {
+    Stdin(String),
+    StdinEof,
+    Voice(String),
+}
+
+fn run_voice() -> ExitCode {
+    let mut game = Game::new();
+    println!(
+        "Elite — вертикальный срез T04. Старт: {} в Lave.",
+        game.commander().name
+    );
+    println!("Введите help для списка команд.");
+
+    let (tx, rx) = mpsc::channel::<Message>();
+
+    let voice_bound = match elite_app::voice::spawn_server({
+        let tx = tx.clone();
+        move |line| {
+            let _ = tx.send(Message::Voice(line));
+        }
+    }) {
+        Some(_handle) => {
+            println!("voice: listening on 127.0.0.1:47890");
+            true
+        }
+        None => {
+            println!("voice: unavailable");
+            false
+        }
+    };
+
+    let stdin_tx = tx.clone();
+    thread::spawn(move || {
+        let stdin = io::stdin();
+        for line in stdin.lock().lines() {
+            match line {
+                Ok(line) => {
+                    if stdin_tx.send(Message::Stdin(line)).is_err() {
+                        return;
+                    }
+                }
+                Err(_) => break,
+            }
+        }
+        let _ = stdin_tx.send(Message::StdinEof);
+    });
+
+    while let Ok(message) = rx.recv() {
+        match message {
+            Message::Stdin(line) => match parse(&line) {
+                Ok(command) => {
+                    let outcome = execute(&mut game, &command);
+                    println!("{}", outcome.text);
+                    if outcome.quit {
+                        return ExitCode::SUCCESS;
+                    }
+                }
+                Err(error) => println!("{error}"),
+            },
+            // Без TCP (деградация) EOF завершает игру, как в обычном --play.
+            // С живым TCP-каналом ждём команду из сокета.
+            Message::StdinEof => {
+                if !voice_bound {
+                    break;
+                }
+            }
+            Message::Voice(line) => {
+                let command = match parse(&line) {
+                    Ok(command) => command,
+                    Err(_) => match elite_app::voice::normalize_phrase(&line) {
+                        Some(normalized) => match parse(normalized) {
+                            Ok(command) => command,
+                            Err(_) => {
+                                println!("voice: unknown phrase \"{line}\"");
+                                continue;
+                            }
+                        },
+                        None => {
+                            println!("voice: unknown phrase \"{line}\"");
+                            continue;
+                        }
+                    },
+                };
+                let outcome = execute(&mut game, &command);
+                println!("{}", outcome.text);
+                if outcome.quit {
+                    return ExitCode::SUCCESS;
+                }
+            }
         }
     }
 

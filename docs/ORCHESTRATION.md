@@ -45,7 +45,8 @@
 | T04 | Вертикальный срез: старт, состояние командира, экран рынка, прыжок, сохранение | `docs/tasks/T04_vertical_slice.md` | **ACCEPT 29.11.2026** (`T04_VERIFY.ps1`: 13/13 exit 0) | `docs/tasks/T04_VERIFY.ps1` |
 | T05 | Имена систем (`cpl`/`QQ16`) и galactic hyperdrive (`ghy`) | `docs/tasks/T05_names_galactic.md` | **ACCEPT 29.11.2026** (`T05_VERIFY.ps1`: 10/10 exit 0) | `docs/tasks/T05_VERIFY.ps1` |
 | T06 | Геометрия кораблей и проекция одного объекта | `docs/tasks/T06_geometry.md` (REVISION 2) | **ACCEPT 29.11.2026** (`T06_VERIFY.ps1`: 16/16 exit 0) | `docs/tasks/T06_VERIFY.ps1` |
-| T07 | Полёт: углы alpha/beta, поворот (MVS4), нормализация (NORM), скорость и движение (MVEIT) | `docs/tasks/T07_flight.md` (REVISION 1) | **В РАБОТЕ**: спека, фикстура и `T07_VERIFY.ps1` готовы, исполнитель — Qwen coder | `docs/tasks/T07_VERIFY.ps1` |
+| T07 | Полёт: углы alpha/beta, поворот (MVS4), нормализация (NORM), скорость и движение (MVEIT) | `docs/tasks/T07_flight.md` (REVISION 1) | **ACCEPT 29.11.2026** (`T07_VERIFY.ps1`: 14/14 exit 0) | `docs/tasks/T07_VERIFY.ps1` |
+| T08 | Голосовое управление: микрофон/Vosk -> TCP -> `elite_app --voice` | `docs/tasks/T08_voice.md` (REVISION 2) | **ACCEPT 29.11.2026** (`T08_VERIFY.ps1`: 15/15 exit 0) | `docs/tasks/T08_VERIFY.ps1` |
 
 ## Готово к работе (сделал лид)
 
@@ -119,14 +120,32 @@ TT54/TT24 либо в чтении ассемблера.
   чат может потребоваться только если менять список моделей; смена `baseURL`
   подхватывается без рестарта DSH (проверено тест-спавном).
 
-### Следующие шаги (T06 закрыт, T07 в работе)
+### Маршрут исполнителя на T08 (29.11.2026, факт)
+
+- Провайдер `strata` (`unsloth-ud-q4_k_xl`, `192.168.0.124:47832`) в этой сессии
+  оказался непригоден для записи кода: субагент `qwen-t08` за ~30 минут не создал
+  ни одного файла (в ответах — искажённые кириллица/идентификаторы, попытки
+  несуществующих команд `Set-File`).
+- Работа выполнена моделью `unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF`
+  (`192.168.0.100:8888`), но её контекст ~68k исчерпывается за 2-4 шага, поэтому
+  задача резалась на микро-задания: один агент = 1-2 файла + обязательная проверка
+  (`cargo check`/`cargo test`, dry-run моста, синтаксис PS 5.1). Все результаты
+  проверялись лидом заново, не по отчёту.
+- Итог T08: `T08_VERIFY.ps1` 15/15 exit 0 (включая TCP dock -> DOCKED и регрессии
+  T05/T06/T07); `cargo test --workspace` — 123 теста, 0 failed.
+
+### Следующие шаги (T07 и T08 закрыты)
 
 1. **T06-A/B/C — DONE, `T06_VERIFY.ps1` 16/16 exit 0, T06 ACCEPT 29.11.2026**
    (см. `docs/STATUS.md`; коммиты `022dd13`, `fb6d1bf`, `3dcc787`).
-2. **T07** — спека `docs/tasks/T07_flight.md`, независимая модель
-   `docs/tasks/T07_gen_flight.py`, фикстура
-   `crates/elite_core/tests/data/flight_expected.rs`, приёмка
-   `docs/tasks/T07_VERIFY.ps1`. Исполнитель — Qwen coder (Strata).
+2. **T07 — DONE/ACCEPT 29.11.2026**: `T07_VERIFY.ps1` 14/14 exit 0; спека
+   `docs/tasks/T07_flight.md`, независимая модель `docs/tasks/T07_gen_flight.py`,
+   фикстура `crates/elite_core/tests/data/flight_expected.rs`. Исполнитель —
+   Qwen coder (Strata).
+3. **T08 — DONE/ACCEPT 29.11.2026**: `T08_VERIFY.ps1` 15/15 exit 0 (голосовое
+   управление, TCP-мост, регрессии T05/T06/T07); `cargo test --workspace` —
+   123 теста, 0 failed (см. «Маршрут исполнителя на T08»).
+4. **Следующая задача** — по `docs/ROADMAP.md`.
 
 ### Напоминание исполнителям
 
@@ -134,3 +153,5 @@ TT54/TT24 либо в чтении ассемблера.
 - Ожидаемые числа — только из фикстуры, не из кода под тестом.
 - Песочница: не писать в `%TEMP%`, использовать `CARGO_TARGET_TMPDIR`.
 - git CLI: `C:\Users\Darlock\Desktop\Elit NEW\_setup\mingit\cmd\git.exe`.
+- Субагенты с малым контекстом: дробить на микро-задания и проверять каждый файл
+  тестами/линтом, а не отчётом агента.
