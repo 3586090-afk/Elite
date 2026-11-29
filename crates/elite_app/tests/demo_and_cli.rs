@@ -1,5 +1,7 @@
 //! T04: неинтерактивный сценарий и отчёт T01 как CLI-поверхность.
 
+use std::process::Command;
+
 use elite_app::demo::run_demo;
 use elite_app::report::core_report;
 
@@ -31,4 +33,24 @@ fn core_report_keeps_t01_anchors() {
     assert!(report.contains("government: 3"));
     assert!(report.contains("productivity: 7000"));
     assert!(report.contains("STATUS: core-online"));
+}
+
+// [13] 7 p.13: `elite_app --scene front` prints the scene report and exits 0.
+#[test]
+fn scene_flag_prints_the_front_report() {
+    let result = Command::new(env!("CARGO_BIN_EXE_elite_app"))
+        .args(["--scene", "front"])
+        .output()
+        .expect("elite_app runs with --scene front");
+    let stdout = String::from_utf8(result.stdout).expect("report output is UTF-8");
+    let stderr = String::from_utf8(result.stderr).unwrap_or_default();
+
+    assert!(
+        result.status.success(),
+        "exit status {:?}\nstderr: {}",
+        result.status,
+        stderr
+    );
+    assert!(stdout.contains("faces 1,2,3,4"), "stdout: {stdout}");
+    assert!(stdout.contains("edges 12/20"), "stdout: {stdout}");
 }

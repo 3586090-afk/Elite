@@ -44,7 +44,7 @@
 | T03 | Сохранение/загрузка (свой формат + версия + устойчивость к порче) | `docs/tasks/T03_commander_save.md` | **ACCEPT 28.11.2026** (`T03_VERIFY.ps1`: 8/8 exit 0) | `docs/tasks/T03_VERIFY.ps1` |
 | T04 | Вертикальный срез: старт, состояние командира, экран рынка, прыжок, сохранение | `docs/tasks/T04_vertical_slice.md` | **ACCEPT 29.11.2026** (`T04_VERIFY.ps1`: 13/13 exit 0) | `docs/tasks/T04_VERIFY.ps1` |
 | T05 | Имена систем (`cpl`/`QQ16`) и galactic hyperdrive (`ghy`) | `docs/tasks/T05_names_galactic.md` | **ACCEPT 29.11.2026** (`T05_VERIFY.ps1`: 10/10 exit 0) | `docs/tasks/T05_VERIFY.ps1` |
-| T06 | Геометрия кораблей и проекция одного объекта | `docs/tasks/T06_geometry.md` (REVISION 2) | **В РАБОТЕ**: T06-A DONE (данные Viper + независимая фикстура, commit ниже), T06-B — следующая, T06-C — queued | `docs/tasks/T06_VERIFY.ps1` |
+| T06 | Геометрия кораблей и проекция одного объекта | `docs/tasks/T06_geometry.md` (REVISION 2) | **ACCEPT 29.11.2026** (`T06_VERIFY.ps1`: 16/16 exit 0) | `docs/tasks/T06_VERIFY.ps1` |
 
 ## Готово к работе (сделал лид)
 
@@ -118,13 +118,12 @@ TT54/TT24 либо в чтении ассемблера.
   чат может потребоваться только если менять список моделей; смена `baseURL`
   подхватывается без рестарта DSH (проверено тест-спавном).
 
-### Следующие шаги
+### Следующие шаги (T06 закрыт)
 
-1. **task-2 / T06-B** (Qwen coder, owner `qwen-t06b`): проекция, нормализация,
-   culling, сцены в `ships.rs`; тесты к фикстуре (§4, §5.1, §7 спеки).
-2. **task-3 / T06-C** (Qwen coder, `blocked_by` task-2): `render.rs`,
-   `render_scenes.rs`, `--scene` (§5.2, §7.10–13).
-3. Лид: `T06_VERIFY.ps1` → ACCEPT; обновить `docs/STATUS.md`; коммит.
+1. **T06-A/B/C — DONE, `T06_VERIFY.ps1` 16/16 exit 0, T06 ACCEPT 29.11.2026**
+   (см. `docs/STATUS.md`; коммиты `022dd13`, `fb6d1bf` и финальный T06-C).
+2. Следующая тема ещё не специфицирована (полёт/станция/бой/карты/пиксельная
+   отрисовка). Исполнитель — Qwen coder (Strata), маршрут см. выше.
 
 ### Напоминание исполнителям
 

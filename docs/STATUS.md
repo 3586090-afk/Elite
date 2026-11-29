@@ -21,16 +21,22 @@
   независимой Python-модели, `LAVE` = система 7, `TIBEDIED` = 0, ROL шести
   байтов `QQ21`, `GCNT = (GCNT + 1) & 7`, 8 прыжков = исходные сида,
   прибытие `(96, 96)`.
+- **T06 ACCEPT** (`docs/tasks/T06_VERIFY.ps1`, 16/16 exit 0): геометрия Viper
+  (15 вершин / 20 рёбер / 7 нормалей), проекция с normalise/z>=4, отсечение
+  всего корабля (45° FOV), back-face culling, 9 детерминированных сцен и
+  `elite_app --scene <name>`; все числа сверяются с независимой Python-моделью.
 - Все приёмки прогоняются одной командой:
   `powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T05_VERIFY.ps1"`
   (внутри вызывает `T04_VERIFY.ps1`, а тот — `T01`–`T03`).
-- `cargo test --workspace` — **83 теста, 0 failed**:
+- `cargo test --workspace` — **102 теста, 0 failed**:
   - 12 numeric (`numeric_fixtures.rs`);
   - 13 market (`market_fixtures.rs`);
   - 13 commander/save (`commander_save.rs`);
   - 13 names (`names_fixtures.rs`);
+  - 12 ship geometry (`ship_geometry.rs`);
   - 1 `dump_galaxy0` (`elite_tools/tests`);
-  - 31 `elite_app` (5 start/market, 9 nav/jump, 9 trading, 6 save/load, 2 demo).
+  - 38 `elite_app` (5 start/market, 9 nav/jump, 9 trading, 6 save/load,
+    6 render scenes, 3 demo/CLI).
 - `elite_app`: без аргументов — отчёт T01 (`Lave: system 7`, `STATUS: core-online`);
   `--play` — интерактивный срез; `--demo` — сценарий, `STATUS: t04-demo-ok`.
 - `elite_tools dump-galaxy0`: 256 строк, система 0 — `0 2 90 …`,
@@ -116,6 +122,32 @@ DEVIATION T05 (§2.4 спеки): имена пока не используют�
 (это отдельная задача), `GHYP`-оборудование/одноразовость/`FIST = 0` —
 уровень приложения и полёта, кассетный баг `ghy.asm:296-314` не переносится.
 
+## T06: что именно реализовано
+
+`crates/elite_core/src/ships.rs` (поверх данных T06-A):
+
+- `Matrix3` и точные матрицы `IDENTITY`, `YAW_180`, `YAW_45`,
+  `PITCH_MINUS_45`, `ROLL_90` (элемент = `256 * компонент`);
+- `ShipPose { centre: [i32; 3], orientation: Matrix3 }`;
+- `tdiv` — целочисленное деление к нулю; `normalise_point` — сдвиги вправо
+  до 8-битных компонент (не более 16 раз) и `z >= 4`;
+- `project_ship` — отсечение центра (`Behind`/`Far`/`OutsideFovX`/
+  `OutsideFovY`, 45° FOV), экран `(128 + 256*x/z, 96 - 256*y/z)`, видимость
+  грани по знаку `dot(n_w, centre)`, видимость ребра `faces[f1] || faces[f2]`;
+- `scene_pose` и `SCENE_NAMES` — 9 детерминированных сцен §4.6.
+
+`crates/elite_app/src/render.rs`:
+
+- `Line`, `Wireframe`, `render_ship`, `render_scene`, `scene_report`
+  (`scene <name>: visible|hidden(<reason>), faces <...|none>, edges N/20`);
+- `elite_app --scene <name>` печатает отчёт; без аргументов — прежний отчёт T01.
+
+Тесты: `crates/elite_core/tests/ship_geometry.rs` — 12 (включая сверку всех
+9 сцен с фикстурой `viper_projection_expected.rs`), `crates/elite_app/tests/
+render_scenes.rs` — 6, плюс `--scene front` в `demo_and_cli.rs`.
+Фикстура генерируется независимой Python-моделью `T06_gen_projection.py`
+(`--check` в приёмке).
+
 ## Реализовано частично
 
 - Рынок: ядро T02 и текстовый CLI-экран; экранов `TT167`/`TT213`/`TT219` нет.
@@ -156,18 +188,14 @@ DEVIATION T05 (§2.4 спеки): имена пока не используют�
 
 ## Следующая конкретная задача
 
-**T06 — геометрия/проекция** (`docs/tasks/T06_geometry.md`, REVISION 2).
+**T06 ACCEPT (29.11.2026)**: `docs/tasks/T06_VERIFY.ps1` — 16/16 exit 0,
+`cargo test --workspace` — 102 теста, 0 failed; `cargo fmt --check` и
+`clippy -D warnings` — exit 0.
 
-- **T06-A DONE**: `crates/elite_core/src/ships.rs` — точные данные Viper
-  (15 вершин, 20 рёбер, 7 нормалей из `ship_viper.asm:75-127`), `face_centroid`;
-  `crates/elite_core/tests/ship_geometry.rs` — 6 тестов. WIP `..\_parked\t06-wip`
-  отвергнут: данные/формулы не совпадали с эталоном (см. §0.1 спеки).
-- Независимая Python-модель `docs/tasks/T06_gen_projection.py` → фикстура
-  `crates/elite_core/tests/data/viper_projection_expected.rs` (9 сцен).
-- Приёмка `docs/tasks/T06_VERIFY.ps1` готова, но пока не зелёная (ожидаемо):
-  нет `crates/elite_app/src/render.rs` и `render_scenes.rs`, в
-  `ship_geometry` 6 тестов < 12.
-- `cargo test --workspace`: **89 тестов, 0 failed**; fmt/clippy — exit 0.
-- Дальше: T06-B (проекция/culling/сцены в `ships.rs`) — исполнитель Tiel
-  (после рестарта DSH, см. `docs/ORCHESTRATION.md`), затем T06-C (`render.rs`,
-  qwen), затем `T06_VERIFY.ps1` → ACCEPT.
+- T06-A: точные данные Viper, `face_centroid`, независимая фикстура (9 сцен).
+- T06-B: `project_ship`, `normalise_point`, `tdiv`, `scene_pose`, матрицы —
+  в `crates/elite_core/src/ships.rs`; 12 тестов сверяют сцены с фикстурой.
+- T06-C: `crates/elite_app/src/render.rs`, тесты `render_scenes.rs`,
+  `elite_app --scene <name>`.
+- Следующая тема ещё не специфицирована: полёт/станция/бой/карты/пиксельная
+  отрисовка. Исполнитель — Qwen coder (Strata), см. `docs/ORCHESTRATION.md`.
