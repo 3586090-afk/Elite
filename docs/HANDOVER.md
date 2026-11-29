@@ -15,7 +15,7 @@
 | T01–T07 | ядро, рынок, save, срез, имена/ghy, геометрия/проекция, полёт | соответствующие `T0X_VERIFY.ps1` | история в git |
 | T08 | голос: Vosk → TCP 47890 → `elite_app --voice` | `T08_VERIFY.ps1` 15/15 exit 0 | `798c055` |
 | T09-A | станция Coriolis: blueprint 16/28/14, `project_shape`, `--station` | `T09_VERIFY.ps1` 15/15 exit 0 | `a7081e6` |
-| T09-B/C (частично) | ядро стыковки, `--dock` демо, `Game::try_dock` | `cargo test --workspace` — **161 тест, 0 failed**; `T09B_VERIFY.ps1` — **перепрогон идёт** | `1d258c2` |
+| T09-B/C (частично) | ядро стыковки, `--dock` демо, `Game::try_dock` | **T09B ACCEPT** — `T09B_VERIFY.ps1` **12/12 exit 0** (чистый рер-прогон 23:38, лог `target\tmp\t09b_accept_run3.out`); `cargo test --workspace` — **161 тест, 0 failed** | `1d258c2` |
 
 `cargo test --workspace` на момент передачи: **161 passed, 0 failed**.
 `cargo fmt --check`, `cargo check --all-targets`, `cargo clippy --all-targets --all-features -- -D warnings` — exit 0.
@@ -202,12 +202,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T09_VERIFY.ps1"
 
 ## 5. Что сделать следующему (чек-лист)
 
-1. Проверить результат рер-прогона `target\tmp\t09b_accept_run3.out`:
-   - если `T09B ACCEPT`/exit 0 — обновить `docs/STATUS.md` (T09-B/C), `ORCHESTRATION.md`,
-     `README.md`, закоммитить («T09-B ACCEPT»).
-   - если снова упала вложенная регрессия — разобрать конкретный шаг
-     (`T07_VERIFY.ps1`, `T08_VERIFY.ps1`, `T09_VERIFY.ps1` по отдельности), устранить
-     причину (часто — параллельный cargo или занятый порт 47890), затем повторить.
+1. **T09-B ПРИНЯТ:** чистый рер-прогон `T09B_VERIFY.ps1` — **12/12 exit 0, `T09B ACCEPT`**
+   (лог `target\tmp\t09b_accept_run3.out`; T05–T09A регрессии все ACCEPT). Причина
+   прошлого падения — параллельный cargo; приёмку запускать только без параллельных
+   агентов/cargo.
+   Осталось по T09-B/C: обновить `docs/STATUS.md` (T09-B/C), `ORCHESTRATION.md`,
+   `README.md` и закоммитить («T09-B ACCEPT»).
 2. T09-C остаток (микро-агенты unsloth, по одному файлу):
    - `main.rs`: режим `--dock-test` (3 кейса aimed/no-station/hostile + `STATUS: t09c-dock-ok`)
      с использованием `Game::set_station_approach/try_dock`;
@@ -225,7 +225,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T09_VERIFY.ps1"
 - `strata` может «стоять» с длинной задачей — не давать ему писать большие файлы;
   его сильная сторона — большой контекст для чтения/сверки.
 - Нет тула измерения контекста; признак исчерпания — `ran out of room` и деградация
-  (повторы). Реакция — reload (новый `subagent`).
+  (повторы). Но ждать исчерпания НЕЛЬЗЯ: чекпоинты и reload своей модели на своём
+  провайдере — заранее, по протоколу из §2.1 (80–90% — сжать, 99% — сохранить и reload).
 - `T09B_VERIFY` может быть медленным (вложенные регрессии T05..T09 ~15–25 мин);
   запускать только без параллельных cargo/агентов.
 - В `Game::try_dock` тихий `OutOfRange` сейчас = `Err(NoStation)`; при развитии
