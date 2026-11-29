@@ -72,7 +72,7 @@ Step 'fixture-sanity' {
     $bad = 0
     $path = 'crates/elite_core/tests/data/viper_projection_expected.rs'
     $text = Get-Content $path -Raw
-    $scenes = [regex]::Matches($text, 'ExpectedScene\s*\{')
+    $scenes = [regex]::Matches($text, '(?m)^    ExpectedScene \{')
     if ($scenes.Count -ne 9) { Write-Host "SCENES: $($scenes.Count), expected 9" -ForegroundColor Red; $bad = 1 }
     foreach ($n in @('front','rear','near','side','outside_fov_x','far','behind','yaw_45','pitch_minus_45')) {
         if ($text -notmatch "name: `"$n`"") { Write-Host "scene $n missing" -ForegroundColor Red; $bad = 1 }

@@ -1,8 +1,8 @@
 //! Ship geometry as stored in the reference tables.
 //!
 //! Values are copied verbatim from `library/common/main/variable/ship_viper.asm`
-//! (vertex / edge / normal blocks). No floating point, no `unsafe`, no
-//! external crates: raw integers only, exactly like the 6502 source.
+//! (vertex / edge / normal blocks). Raw integer fields only, exactly like the
+//! 6502 source: no floating point and no external crates.
 
 /// Vertex: coordinates plus the up to four faces it belongs to.
 ///
