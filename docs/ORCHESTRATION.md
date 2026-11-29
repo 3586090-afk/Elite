@@ -6,6 +6,7 @@
 |---|---|---|---|
 | **Лид / проверяющий** | `aitunnel/deepseek-v4.1-flash-1017` | читает эталонный ассемблер, пишет спеки и приёмочные скрипты, независимо вычисляет эталонные значения, запускает проверки, читает diff, выносит ACCEPT/REWORK | не переписывает код за исполнителем без пометки REWORK |
 | **Исполнитель** | `qwen/swift-iq3_xxs` | пишет код строго по спеке в `docs/tasks/T##_*.md`, гоняет `cargo`, приводит реальный вывод | не меняет эталон, не меняет эталонные фикстуры, не расширяет объём задачи |
+| **Исполнитель (основной на T06)** | `unsloth/peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF` | то же, но с большим контекстом; подключается после рестарта DSH (см. «Передача после рестарта») | то же |
 
 ## Цикл
 
@@ -43,7 +44,7 @@
 | T03 | Сохранение/загрузка (свой формат + версия + устойчивость к порче) | `docs/tasks/T03_commander_save.md` | **ACCEPT 28.11.2026** (`T03_VERIFY.ps1`: 8/8 exit 0) | `docs/tasks/T03_VERIFY.ps1` |
 | T04 | Вертикальный срез: старт, состояние командира, экран рынка, прыжок, сохранение | `docs/tasks/T04_vertical_slice.md` | **ACCEPT 29.11.2026** (`T04_VERIFY.ps1`: 13/13 exit 0) | `docs/tasks/T04_VERIFY.ps1` |
 | T05 | Имена систем (`cpl`/`QQ16`) и galactic hyperdrive (`ghy`) | `docs/tasks/T05_names_galactic.md` | **ACCEPT 29.11.2026** (`T05_VERIFY.ps1`: 10/10 exit 0) | `docs/tasks/T05_VERIFY.ps1` |
-| T06 | Геометрия кораблей и проекция одного объекта | `docs/tasks/T06_geometry.md` | **READY** (blocked_by T04 снят; WIP в `..\_parked\t06-wip`) | `docs/tasks/T06_VERIFY.ps1` (в _parked) |
+| T06 | Геометрия кораблей и проекция одного объекта | `docs/tasks/T06_geometry.md` (REVISION 2) | **В РАБОТЕ**: T06-A DONE (данные Viper + независимая фикстура, commit ниже), T06-B — следующая, T06-C — queued | `docs/tasks/T06_VERIFY.ps1` |
 
 ## Готово к работе (сделал лид)
 
@@ -72,3 +73,55 @@ population 25 (= 2.5 млрд), productivity 7000.
 `QQ16` дают имя `LAVE` для этих сидов; `TT20` делает 4 twist на систему.
 Расхождение хотя бы в одном поле по-прежнему означает ошибку в порте
 TT54/TT24 либо в чтении ассемблера.
+
+## Передача после рестарта (T06, 29.11.2026)
+
+### Что уже сделано и проверено
+
+- **T06-A DONE**: `crates/elite_core/src/ships.rs` — данные Viper 15/20/7 из
+  `ship_viper.asm:75-127`, `face_centroid`; `crates/elite_core/tests/ship_geometry.rs`
+  — 6 тестов (размеры, точные таблицы, индексы, нормали наружу, уникальность рёбер).
+- Спека T06 переписана: `docs/tasks/T06_geometry.md` (REVISION 2, пайплайн §4,
+  сцены §4.6, API §5, DEVIATION §8). WIP `..\_parked\t06-wip` отвергнут (§0.1).
+- Независимая Python-модель `docs/tasks/T06_gen_projection.py` и сгенерированная
+  ею фикстура `crates/elite_core/tests/data/viper_projection_expected.rs`
+  (9 сцен: front/rear/near/side/outside_fov_x/far/behind/yaw_45/pitch_minus_45).
+- Приёмка `docs/tasks/T06_VERIFY.ps1`: файлы, отсутствие float/unsafe/крейтов,
+  `fmt`/`check`/`clippy`, тесты, независимая сверка фикстуры (`--check`),
+  смысловые проверки `--scene front|rear|far`, регрессии T04 и T05.
+- `cargo test --workspace` = **89 тестов, 0 failed**; `cargo fmt --check` и
+  `clippy -D warnings` — exit 0.
+- T06_VERIFY пока НЕ зелёный (ожидаемо): нет `render.rs`/`render_scenes.rs`,
+  в `ship_geometry` 6 тестов < 12.
+
+### Почему Tiel не работал и что исправлено
+
+- `192.168.0.124` — эта же машина. DSH смотрел на Unsloth Studio (порт 8888),
+  а Studio на любой ключ отвечает 401 (нужна своя сессия/токен).
+- Исправлен профиль `C:\Users\Darlock\.dsh\profiles\desktop\cordis.patch.yml`:
+  `baseURL: http://127.0.0.1:52882/v1` (прямой `llama-server`),
+  id модели `peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF` (без `:UD-IQ3_XXS` —
+  сервер отдаёт именно этот alias; вариант с тегом тоже принимал 200).
+- В `C:\Users\Darlock\.dsh\.credentials.yaml` ключ `UNSLOTH_API_KEY` заменён на
+  ключ llama-server из `C:\Users\Darlock\.unsloth\studio\auth\llama_api_key_2ffde5710d23428b`
+  (43 символа). Проверено: `/v1/models` и `/v1/chat/completions` → 200.
+- Нужен рестарт DSH и новый чат (`allowedModels` сэмплируется при старте сессии).
+  После рестарта: `list_subagent_models(provider="unsloth")` и тест-спавн
+  «прочитай `docs/STATUS.md`, перечисли 3 факта».
+- Порт 52882 виден в командной строке `llama-server.exe`; если Studio
+  перезапустит сервер на другом порту — поправить `baseURL`.
+
+### Следующие шаги
+
+1. **task-2 / T06-B** (Tiel): проекция, нормализация, culling, сцены в
+   `ships.rs`; тесты к фикстуре (§4, §5.1, §7 спеки).
+2. **task-3 / T06-C** (qwen, `blocked_by` task-2): `render.rs`,
+   `render_scenes.rs`, `--scene` (§5.2, §7.10–13).
+3. Лид: `T06_VERIFY.ps1` → ACCEPT; обновить `docs/STATUS.md`; коммит.
+
+### Напоминание исполнителям
+
+- Только точечный `edit`, никогда не перезаписывать существующие файлы.
+- Ожидаемые числа — только из фикстуры, не из кода под тестом.
+- Песочница: не писать в `%TEMP%`, использовать `CARGO_TARGET_TMPDIR`.
+- git CLI: `C:\Users\Darlock\Desktop\Elit NEW\_setup\mingit\cmd\git.exe`.

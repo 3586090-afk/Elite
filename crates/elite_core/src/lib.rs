@@ -4,4 +4,5 @@ pub mod market;
 pub mod math;
 pub mod rng;
 pub mod save;
+pub mod ships;
 pub mod universe;

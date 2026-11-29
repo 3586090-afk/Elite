@@ -156,8 +156,18 @@ DEVIATION T05 (§2.4 спеки): имена пока не используют�
 
 ## Следующая конкретная задача
 
-**T06 — геометрия/проекция:** порт blueprint Viper (`variable/ship_viper.asm`):
-вершины, рёбра, нормали граней, backface culling и локальная→экранная проекция
-с отсечением (`z_hi >= 192`, `|x| >= z`, `|y| >= z`), детерминированные сцены.
-Спека/приёмка — `docs/tasks/T06_geometry.md` и `T06_VERIFY.ps1` (WIP вынесен в
-`..\_parked\t06-wip`, в дерево не коммитился).
+**T06 — геометрия/проекция** (`docs/tasks/T06_geometry.md`, REVISION 2).
+
+- **T06-A DONE**: `crates/elite_core/src/ships.rs` — точные данные Viper
+  (15 вершин, 20 рёбер, 7 нормалей из `ship_viper.asm:75-127`), `face_centroid`;
+  `crates/elite_core/tests/ship_geometry.rs` — 6 тестов. WIP `..\_parked\t06-wip`
+  отвергнут: данные/формулы не совпадали с эталоном (см. §0.1 спеки).
+- Независимая Python-модель `docs/tasks/T06_gen_projection.py` → фикстура
+  `crates/elite_core/tests/data/viper_projection_expected.rs` (9 сцен).
+- Приёмка `docs/tasks/T06_VERIFY.ps1` готова, но пока не зелёная (ожидаемо):
+  нет `crates/elite_app/src/render.rs` и `render_scenes.rs`, в
+  `ship_geometry` 6 тестов < 12.
+- `cargo test --workspace`: **89 тестов, 0 failed**; fmt/clippy — exit 0.
+- Дальше: T06-B (проекция/culling/сцены в `ships.rs`) — исполнитель Tiel
+  (после рестарта DSH, см. `docs/ORCHESTRATION.md`), затем T06-C (`render.rs`,
+  qwen), затем `T06_VERIFY.ps1` → ACCEPT.

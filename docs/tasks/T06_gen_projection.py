@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""T06: independent integer model for the Viper wireframe projection.
+
+This script does NOT read Rust code.  It is the source of truth for the
+expected values in crates/elite_core/tests/data/viper_projection_expected.rs.
+
+Usage:
+    python docs/tasks/T06_gen_projection.py            # (re)write fixture
+    python docs/tasks/T06_gen_projection.py --check    # compare, exit 1 on diff
+"""
+
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FIXTURE = os.path.join(
+    ROOT, "crates", "elite_core", "tests", "data",
+    "viper_projection_expected.rs",
+)
+
+# ---------------------------------------------------------------- reference data
+# ship_viper.asm:78-92  (x, y, z, faces[4], visibility)
+VERTICES = [
+    (0, 0, 72, (1, 2, 3, 4), 31),
+    (0, 16, 24, (0, 1, 2, 2), 30),
+    (0, -16, 24, (3, 4, 5, 5), 30),
+    (48, 0, -24, (2, 4, 6, 6), 31),
+    (-48, 0, -24, (1, 3, 6, 6), 31),
+    (24, -16, -24, (4, 5, 6, 6), 30),
+    (-24, -16, -24, (5, 3, 6, 6), 30),
+    (24, 16, -24, (0, 2, 6, 6), 31),
+    (-24, 16, -24, (0, 1, 6, 6), 31),
+    (-32, 0, -24, (6, 6, 6, 6), 19),
+    (32, 0, -24, (6, 6, 6, 6), 19),
+    (8, 8, -24, (6, 6, 6, 6), 19),
+    (-8, 8, -24, (6, 6, 6, 6), 19),
+    (-8, -8, -24, (6, 6, 6, 6), 18),
+    (8, -8, -24, (6, 6, 6, 6), 18),
+]
+
+# ship_viper.asm:97-116  (from, to, faces[2], visibility)
+EDGES = [
+    (0, 3, (2, 4), 31),
+    (0, 1, (1, 2), 30),
+    (0, 2, (3, 4), 30),
+    (0, 4, (1, 3), 31),
+    (1, 7, (0, 2), 30),
+    (1, 8, (0, 1), 30),
+    (2, 5, (4, 5), 30),
+    (2, 6, (3, 5), 30),
+    (7, 8, (0, 6), 31),
+    (5, 6, (5, 6), 30),
+    (4, 8, (1, 6), 31),
+    (4, 6, (3, 6), 30),
+    (3, 7, (2, 6), 31),
+    (3, 5, (6, 4), 30),
+    (9, 12, (6, 6), 19),
+    (9, 13, (6, 6), 18),
+    (10, 11, (6, 6), 19),
+    (10, 14, (6, 6), 18),
+    (11, 14, (6, 6), 16),
+    (12, 13, (6, 6), 16),
+]
+
+# ship_viper.asm:121-127  (nx, ny, nz, visibility)
+FACES = [
+    (0, 32, 0, 31),
+    (-22, 33, 11, 31),
+    (22, 33, 11, 31),
+    (-22, -33, 11, 31),
+    (22, -33, 11, 31),
+    (0, -32, 0, 31),
+    (0, 0, -48, 31),
+]
+
+IDENTITY = ((256, 0, 0), (0, 256, 0), (0, 0, 256))
+YAW_180 = ((-256, 0, 0), (0, 256, 0), (0, 0, -256))
+YAW_45 = ((181, 0, 181), (0, 256, 0), (-181, 0, 181))
+PITCH_MINUS_45 = ((256, 0, 0), (0, 181, 181), (0, -181, 181))
+ROLL_90 = ((0, -256, 0), (256, 0, 0), (0, 0, 256))
+
+# name, centre (fine units), orientation
+SCENES = [
+    ("front", (0, 0, 512), YAW_180),
+    ("rear", (0, 0, 512), IDENTITY),
+    ("near", (0, 0, 300), YAW_180),
+    ("side", (384, 0, 640), IDENTITY),
+    ("outside_fov_x", (640, 0, 640), IDENTITY),
+    ("far", (0, 0, 49152), IDENTITY),
+    ("behind", (0, 0, -500), IDENTITY),
+    ("yaw_45", (0, 0, 576), YAW_45),
+    ("pitch_minus_45", (0, 0, 512), PITCH_MINUS_45),
+]
+
+SCREEN_CX = 128
+SCREEN_CY = 96
+
+
+def tdiv(a, b):
+    """Integer division truncating towards zero (Rust `/`)."""
+    q = abs(a) // abs(b)
+    return q if (a < 0) == (b < 0) else -q
+
+
+def rotate(m, v):
+    """(m . v) >> 8 with arithmetic shift, matching Rust i32 >>."""
+    return tuple((m[r][0] * v[0] + m[r][1] * v[1] + m[r][2] * v[2]) >> 8
+                 for r in range(3))
+
+
+def normalise(p):
+    q = list(p)
+    for _ in range(16):
+        if max(abs(q[0]), abs(q[1]), abs(q[2])) <= 255:
+            break
+        q = [x >> 1 for x in q]
+    if q[2] < 4:
+        q[2] = 4
+    return tuple(q)
+
+
+def project(centre, orientation, vertex):
+    p = tuple(centre[i] + rotate(orientation, vertex)[i] for i in range(3))
+    q = normalise(p)
+    return (SCREEN_CX + tdiv(256 * q[0], q[2]),
+            SCREEN_CY - tdiv(256 * q[1], q[2]))
+
+
+def cull_reason(centre):
+    cx, cy, cz = centre
+    if cz <= 0:
+        return "behind"
+    if (cz >> 8) >= 192:
+        return "far"
+    if abs(cx) >= cz:
+        return "outside_fov_x"
+    if abs(cy) >= cz:
+        return "outside_fov_y"
+    return None
+
+
+def face_visible(face, centre, orientation):
+    n = (face[0], face[1], face[2])
+    nw = rotate(orientation, n)
+    dot = nw[0] * centre[0] + nw[1] * centre[1] + nw[2] * centre[2]
+    return dot < 0
+
+
+def scene(name, centre, orientation):
+    reason = cull_reason(centre)
+    faces = [False] * 7
+    if reason is None:
+        for fi, face in enumerate(FACES):
+            faces[fi] = face_visible(face, centre, orientation)
+    verts = [project(centre, orientation, (v[0], v[1], v[2])) for v in VERTICES]
+    edges = []
+    if reason is None:
+        for ei, (v1, v2, fpair, _vis) in enumerate(EDGES):
+            if faces[fpair[0]] or faces[fpair[1]]:
+                x1, y1 = verts[v1]
+                x2, y2 = verts[v2]
+                edges.append((ei, x1, y1, x2, y2))
+    return {
+        "name": name,
+        "visible": reason is None,
+        "cull": reason if reason else "visible",
+        "faces": faces,
+        "vertices": verts,
+        "edges": edges,
+    }
+
+
+def render_fixture(scenes):
+    lines = [
+        "// @generated by docs/tasks/T06_gen_projection.py; do not edit by hand.",
+        "// Independent integer model of the Viper wireframe projection (T06).",
+        "",
+        "pub struct ExpectedScene {",
+        '    pub name: &\'static str,',
+        "    pub visible: bool,",
+        '    pub cull: &\'static str,',
+        "    pub faces: [bool; 7],",
+        "    pub vertices: [(i32, i32); 15],",
+        "    pub edges: &'static [(u8, i32, i32, i32, i32)],",
+        "}",
+        "",
+        "pub const VIPER_SCENES: &[ExpectedScene] = &[",
+    ]
+    for s in scenes:
+        faces = ", ".join("true" if f else "false" for f in s["faces"])
+        verts = ", ".join("(%d, %d)" % v for v in s["vertices"])
+        edges = ", ".join("(%d, %d, %d, %d, %d)" % e for e in s["edges"])
+        lines.append("    ExpectedScene {")
+        lines.append('        name: "%s",' % s["name"])
+        lines.append("        visible: %s," % ("true" if s["visible"] else "false"))
+        lines.append('        cull: "%s",' % s["cull"])
+        lines.append("        faces: [%s]," % faces)
+        lines.append("        vertices: [%s]," % verts)
+        lines.append("        edges: &[%s]," % edges)
+        lines.append("    },")
+    lines.append("];")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def main():
+    scenes = [scene(*s) for s in SCENES]
+    text = render_fixture(scenes)
+
+    print("scenario summary (name: cull, visible faces, edges):")
+    for s in scenes:
+        faces = [i for i, f in enumerate(s["faces"]) if f]
+        print("  %-16s %-14s faces=%-12s edges=%d"
+              % (s["name"], s["cull"], ",".join(map(str, faces)) or "none",
+                 len(s["edges"])))
+
+    if "--check" in sys.argv:
+        if not os.path.exists(FIXTURE):
+            print("MISSING fixture: " + FIXTURE)
+            return 1
+        with open(FIXTURE, "r", encoding="utf-8", newline="") as fh:
+            old = fh.read()
+        if old.replace("\r\n", "\n") != text:
+            print("FIXTURE MISMATCH: regenerate with T06_gen_projection.py")
+            return 1
+        print("fixture matches independent model: " + FIXTURE)
+        return 0
+
+    os.makedirs(os.path.dirname(FIXTURE), exist_ok=True)
+    with open(FIXTURE, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    print("wrote " + FIXTURE)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
