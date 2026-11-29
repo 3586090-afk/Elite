@@ -10,6 +10,7 @@
 
 pub mod commands;
 pub mod demo;
+pub mod flight_demo;
 pub mod game;
 pub mod nav;
 pub mod render;

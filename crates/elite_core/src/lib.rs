@@ -1,5 +1,6 @@
 //! Детерминированное игровое ядро Elite. Без окон, звука и ввода-вывода.
 pub mod commander;
+pub mod flight;
 pub mod market;
 pub mod math;
 pub mod rng;

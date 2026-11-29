@@ -4,6 +4,7 @@
 //! * `--play` — интерактивная консольная игра;
 //! * `--demo` — неинтерактивный сценарий на реальных данных;
 //! * `--scene <name>` — отчёт сцены проекции (T06);
+//! * `--flight` — flight demo (T07);
 //! * `--help` — справка.
 
 use std::io::{self, BufRead, Write};
@@ -11,6 +12,7 @@ use std::process::ExitCode;
 
 use elite_app::commands::{execute, parse};
 use elite_app::demo::run_demo;
+use elite_app::flight_demo::flight_lines;
 use elite_app::game::Game;
 use elite_app::render::scene_report;
 use elite_app::report::core_report;
@@ -31,6 +33,7 @@ fn main() -> ExitCode {
         Some("--play" | "play") => run_play(),
         Some("--demo" | "demo") => run_demo_mode(),
         Some("--scene" | "scene") => run_scene_mode(args.get(1).map(String::as_str)),
+        Some("--flight" | "flight") => run_flight_mode(),
         Some(other) => {
             eprintln!("Неизвестный аргумент: {other}");
             print_usage();
@@ -48,6 +51,7 @@ Elite — вертикальный срез T04 (Lave, рынок, прыжок,
   cargo run -p elite_app                 отчёт числового ядра T01
   cargo run -p elite_app -- --play       интерактивная консольная игра
   cargo run -p elite_app -- --demo       неинтерактивный сценарий
+  cargo run -p elite_app -- --flight       deterministic flight demo (T07)
   cargo run -p elite_app -- --scene <name>   scene report: front, rear, near, side, outside_fov_x, far, behind, yaw_45, pitch_minus_45
   cargo run -p elite_app -- --help       эта справка"
     );
@@ -77,6 +81,13 @@ fn run_scene_mode(name: Option<&str>) -> ExitCode {
             ExitCode::SUCCESS
         }
     }
+}
+
+fn run_flight_mode() -> ExitCode {
+    for line in flight_lines() {
+        println!("{line}");
+    }
+    ExitCode::SUCCESS
 }
 
 fn run_play() -> ExitCode {
