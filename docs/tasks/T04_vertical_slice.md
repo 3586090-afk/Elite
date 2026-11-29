@@ -232,13 +232,13 @@ STATUS: t04-demo-ok
 
 ## 5. Тесты (`crates/elite_app/tests`)
 
-29 новых тестов; сценарии вызываются через `Game`/`parse`/`execute`, stdin не
+31 новый тест; сценарии вызываются через `Game`/`parse`/`execute`, stdin не
 используется.
 
 | Файл | Тесты |
 |---|---|
 | `start_and_market.rs` (5) | старт Jameson в Lave 7; рынок = `Market::from_qq26(5,0)`; 256 уникальных систем; тексты status/market/nav; формат чисел |
-| `navigation_and_jump.rs` (7) | формула TT111 (включая 16-битное переполнение); сверка со своей независимой моделью по всем 256 системам; 6 достижимых из Lave и их расстояния; успешный прыжок 7→55 (36, топливо 70→34, `QQ26 = 192`, рынок system 55); отказы `SameSystem`/`OutOfRange`/`NotEnoughFuel` без изменения состояния; текст `RANGE?` |
+| `navigation_and_jump.rs` (9) | формула TT111 (включая 16-битное переполнение); сверка со своей независимой моделью по всем 256 системам; 6 достижимых из Lave и их расстояния; успешный прыжок 7→55 (36, топливо 70→34, `QQ26 = 192`, рынок system 55); отказы `SameSystem`/`OutOfRange`/`NotEnoughFuel` без изменения состояния; `RANGE?`; `SOLAR` делит `FIST` пополам при прибытии; отказ не трогает `FIST` |
 | `trading.rs` (9) | покупка меняет CASH/QQ20/AVL; `NoStock`; порядок `NoSpace` до `NoCash`; `NoCash`; `InvalidItem`; продажа всего без роста AVL; `NoCargo`; тексты ошибок; ошибки разбора |
 | `save_load.rs` (6) | round-trip (CASH, трюм, система); атомарная перезапись без `.tmp`; `Io`; `BadMagic`/`Truncated`/`BadChecksum`; валидный файл с неизвестными координатами → `Game(UnknownSystem)`; команды save/load |
 | `demo_and_cli.rs` (2) | `--demo` проходит все переходы (`STATUS: t04-demo-ok`); отчёт T01 сохраняет якоря |
@@ -261,6 +261,7 @@ cargo run -p elite_app -- --demo
 powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T04_VERIFY.ps1"
 ```
 
-Критерий: все команды exit 0; `cargo test --workspace` — 68 тестов, 0 failed;
-`--demo` печатает `STATUS: t04-demo-ok`; T01/T02/T03 VERIFY не сломаны; в
-`crates/elite_app/src` нет float/unsafe/внешних зависимостей.
+Критерий: все команды exit 0; `cargo test --workspace` — все тесты зелёные
+(T04: 31 тест в `elite_app`); `--demo` печатает `STATUS: t04-demo-ok`;
+T01/T02/T03 VERIFY не сломаны; в `crates/elite_app/src` нет
+float/unsafe/внешних зависимостей.

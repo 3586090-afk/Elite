@@ -9,7 +9,10 @@ use elite_core::commander::Commander;
 use elite_core::save::{SaveError, SaveGame, MAGIC};
 
 fn temp_path(name: &str) -> PathBuf {
-    let mut path = std::env::temp_dir();
+    // `CARGO_TARGET_TMPDIR` — каталог внутри workspace (`target/tmp`), который
+    // Cargo даёт интеграционным тестам; он всегда доступен на запись, в отличие
+    // от системного `%TEMP%` в песочницах вроде DSH (`os error 5`).
+    let mut path = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     path.push(format!("elite_t04_{}_{name}.sav", std::process::id()));
     path
 }

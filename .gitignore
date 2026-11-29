@@ -2,3 +2,4 @@
 **/*.rs.bk
 /docs/tests/*.tmp
 /docs/source_map.json
+__pycache__/

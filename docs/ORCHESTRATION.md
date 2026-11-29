@@ -41,7 +41,9 @@
 | T01 | Каркас workspace + числовое ядро (RNG, MULTU/SQUA2/LL5, TT54/TT20/TT24) | `docs/tasks/T01_numeric_core.md` | **ACCEPT 28.11.2026** (`T01_VERIFY.ps1`: 9/9 exit 0) | `docs/tasks/T01_VERIFY.ps1` |
 | T02 | Рынок: `QQ23`, `QQ26`, `TT151`/`GVL`/`var`/`tnpr`, покупка/продажа | `docs/tasks/T02_market.md` | **ACCEPT 28.11.2026** (`T02_VERIFY.ps1`: 9/9 exit 0) | `docs/tasks/T02_VERIFY.ps1` |
 | T03 | Сохранение/загрузка (свой формат + версия + устойчивость к порче) | `docs/tasks/T03_commander_save.md` | **ACCEPT 28.11.2026** (`T03_VERIFY.ps1`: 8/8 exit 0) | `docs/tasks/T03_VERIFY.ps1` |
-| T04 | Вертикальный срез: старт, состояние командира, экран рынка, прыжок, сохранение | — | **READY** (blocked_by T03 снят) | — |
+| T04 | Вертикальный срез: старт, состояние командира, экран рынка, прыжок, сохранение | `docs/tasks/T04_vertical_slice.md` | **ACCEPT 29.11.2026** (`T04_VERIFY.ps1`: 13/13 exit 0) | `docs/tasks/T04_VERIFY.ps1` |
+| T05 | Имена систем (`cpl`/`QQ16`) и galactic hyperdrive (`ghy`) | `docs/tasks/T05_names_galactic.md` | **ACCEPT 29.11.2026** (`T05_VERIFY.ps1`: 10/10 exit 0) | `docs/tasks/T05_VERIFY.ps1` |
+| T06 | Геометрия кораблей и проекция одного объекта | `docs/tasks/T06_geometry.md` | **READY** (blocked_by T04 снят; WIP в `..\_parked\t06-wip`) | `docs/tasks/T06_VERIFY.ps1` (в _parked) |
 
 ## Готово к работе (сделал лид)
 

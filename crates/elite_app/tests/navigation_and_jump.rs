@@ -133,7 +133,6 @@ fn jump_rejects_current_and_distant_systems_without_changes() {
     assert_eq!(game, before);
 
     // Система 0 в (2, 90): 17.6 ly, дальше 7.0 ly.
-    assert!(game.jump(0).is_err());
     assert_eq!(
         game.jump(0),
         Err(JumpError::OutOfRange {
@@ -166,7 +165,8 @@ fn rejected_jump_leaves_legal_status_untouched() {
     game.commander_mut().legal_status = 64;
 
     assert_eq!(game.jump(LAVE_NUMBER), Err(JumpError::SameSystem));
-    assert_eq!(game.jump(0), Err(JumpError::OutOfRange { .. }));
+    let result = game.jump(0);
+    assert!(matches!(result, Err(JumpError::OutOfRange { .. })));
     assert_eq!(game.commander().legal_status, 64);
 }
 

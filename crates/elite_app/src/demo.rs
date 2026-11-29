@@ -137,9 +137,19 @@ fn demo_save_path() -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_nanos())
         .unwrap_or(0);
-    let mut path = std::env::temp_dir();
-    path.push(format!("elite_t04_demo_{}_{stamp}.sav", std::process::id()));
-    path
+    let name = format!("elite_t04_demo_{}_{stamp}.sav", std::process::id());
+
+    // В песочницах (например, DSH) запись в системный %TEMP% может быть
+    // запрещена для бинарников, запущенных из workspace; тогда пишем рядом.
+    let mut directory = std::env::temp_dir();
+    let probe = directory.join("elite_demo_probe.tmp");
+    if fs::write(&probe, b"probe").is_err() {
+        directory = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    } else {
+        let _ = fs::remove_file(&probe);
+    }
+
+    directory.join(name)
 }
 
 fn temp_path(path: &Path) -> PathBuf {

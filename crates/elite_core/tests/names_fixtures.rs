@@ -165,13 +165,18 @@ fn name_shape_and_token_rules() {
 fn qq16_token_table_matches_reference() {
     assert_eq!(NAME_TOKEN_COUNT, 32);
     assert_eq!(QQ16_TOKENS.len(), 32);
-    assert_eq!(QQ16_TOKENS[0], "", "токен 0 пропускается (cpl.asm:58-59)");
-    let reference: [&str; 31] = [
+    // `qq16.asm:24-55`: 32 токена 128..159, индекс = token - 128.
+    let reference: [&str; 32] = [
         "AL", "LE", "XE", "GE", "ZA", "CE", "BI", "SO", "US", "ES", "AR", "MA", "IN", "DI", "RE",
         "A?", "ER", "AT", "EN", "BE", "RA", "LA", "VE", "TI", "ED", "OR", "QU", "AN", "TE", "IS",
         "RI", "ON",
     ];
-    assert_eq!(&QQ16_TOKENS[1..], &reference);
+    assert_eq!(&QQ16_TOKENS[..], &reference, "qq16.asm:24-55");
+    // Токен 128 (`AL`) в именах не печатается: `cpl.asm:58-59` пропускает
+    // значение 0 из `s2_hi & %11111` ещё до `ORA #%10000000` (`cpl.asm:61-68`).
+    assert_eq!(QQ16_TOKENS[0], "AL");
+    assert_eq!(QQ16_TOKENS[1], "LE", "токен 129");
+    assert_eq!(QQ16_TOKENS[31], "ON", "токен 159");
     assert_eq!(QQ16_TOKENS[21], "LA", "token 149");
     assert_eq!(QQ16_TOKENS[22], "VE", "token 150");
     assert_eq!(QQ16_TOKENS[23], "TI", "token 151");
@@ -189,7 +194,9 @@ fn galactic_jump_is_rol_of_each_seed_byte() {
         assert_eq!(rotate_galaxy_seeds(current), next, "jump from {jump}");
 
         for (i, byte) in current.to_bytes().iter().enumerate() {
-            let rol = ((byte << 1) | (byte >> 7)) & 0xFF;
+            // 6502 `ROL` = циклический сдвиг влево внутри байта (`ghy.asm:227-239`);
+            // lints требуют `rotate_left`, семантика та же: 01234567 -> 12345670.
+            let rol = byte.rotate_left(1);
             assert_eq!(
                 next.to_bytes()[i],
                 rol,
@@ -203,10 +210,11 @@ fn galactic_jump_is_rol_of_each_seed_byte() {
 #[test]
 fn eight_galactic_jumps_return_to_original_seeds() {
     let mut seeds = GALAXY0_SEEDS;
-    for jump in 1..=8 {
+    for jump in 1..8 {
         seeds = rotate_galaxy_seeds(seeds);
         assert_ne!(seeds, GALAXY0_SEEDS, "прыжок {jump} из 8 уже вернул сида");
     }
+    seeds = rotate_galaxy_seeds(seeds);
     assert_eq!(seeds, GALAXY0_SEEDS, "8 прыжков = цикл");
 
     assert_eq!(galaxy_seeds_after_jumps(0), GALAXY0_SEEDS);

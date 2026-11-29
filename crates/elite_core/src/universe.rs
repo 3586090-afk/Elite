@@ -196,8 +196,8 @@ pub const FOUR_TOKENS_BIT: u8 = 0x40;
 /// (`qq16.asm:24-55`). Индекс 0 = токен 128 = "AL" в именах систем никогда не
 /// участвует: по `cpl.asm:58-59` значение `s2_hi & %11111` равное 0 пропускается.
 pub const QQ16_TOKENS: [&str; NAME_TOKEN_COUNT] = [
-    "AL", "LE", "XE", "GE", "ZA", "CE", "BI", "SO", "US", "ES", "AR", "MA", "IN", "DI", "RE", "A?", "ER", "AT",
-    "EN", "BE", "RA", "LA", "VE", "TI", "ED", "OR", "QU", "AN", "TE", "IS", "RI", "ON",
+    "AL", "LE", "XE", "GE", "ZA", "CE", "BI", "SO", "US", "ES", "AR", "MA", "IN", "DI", "RE", "A?",
+    "ER", "AT", "EN", "BE", "RA", "LA", "VE", "TI", "ED", "OR", "QU", "AN", "TE", "IS", "RI", "ON",
 ];
 
 /// Максимальная длина имени системы: 4 токена по 2 символа (`cpl.asm:32-44`).
