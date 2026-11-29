@@ -325,7 +325,9 @@ pub const VIPER_FACES: [ShipFace; 7] = [
     },
 ];
 
-/// Scale factor used when converting stored normals to unit vectors.
+/// Normal scale exponent recorded by the source: `ship_viper.asm` stores
+/// `EQUB 1` with the comment `Normals are scaled by = 2^1 = 2`, so this field
+/// holds the exponent, not the multiplier.
 pub const VIPER_NORMAL_SCALE: u8 = 1;
 
 /// The Viper blueprint assembled from the reference tables.
@@ -367,4 +369,193 @@ impl ShipBlueprint {
         }
         (sum_x / count, sum_y / count, sum_z / count)
     }
+}
+
+/// Orientation matrix: every element is `256 * component` of a unit vector,
+/// so applying it needs a shift by 8 (see `project_ship`).
+pub type Matrix3 = [[i16; 3]; 3];
+
+/// Identity orientation.
+pub const IDENTITY: Matrix3 = [[256, 0, 0], [0, 256, 0], [0, 0, 256]];
+
+/// Half turn around the vertical axis.
+pub const YAW_180: Matrix3 = [[-256, 0, 0], [0, 256, 0], [0, 0, -256]];
+
+/// 45 degree yaw.
+pub const YAW_45: Matrix3 = [[181, 0, 181], [0, 256, 0], [-181, 0, 181]];
+
+/// -45 degree pitch.
+pub const PITCH_MINUS_45: Matrix3 = [[256, 0, 0], [0, 181, 181], [0, -181, 181]];
+
+/// 90 degree roll.
+pub const ROLL_90: Matrix3 = [[0, -256, 0], [256, 0, 0], [0, 0, 256]];
+
+/// Pose of a ship: centre in fine units plus its orientation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ShipPose {
+    pub centre: [i32; 3],
+    pub orientation: Matrix3,
+}
+
+/// Why the whole ship was rejected by the 45 degree field-of-view test.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CullReason {
+    Behind,
+    Far,
+    OutsideFovX,
+    OutsideFovY,
+}
+
+/// Screen point: `(x, y)` in the 256x192 projection frame (may leave it, see
+/// DEVIATION T06-3).
+pub type ScreenPoint = (i32, i32);
+
+/// Visible wireframe edge: table index plus both screen endpoints.
+pub type ProjectedEdge = (u8, ScreenPoint, ScreenPoint);
+
+/// Result of projecting one ship: cull reason, visible faces, screen vertices
+/// and the visible wireframe edges (edge index plus both screen endpoints).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ShipProjection {
+    pub cull: Option<CullReason>,
+    pub faces: [bool; 7],
+    pub vertices: [ScreenPoint; 15],
+    pub edges: Vec<ProjectedEdge>,
+}
+
+/// Integer division truncating towards zero, exactly like Rust `/` on `i32`.
+#[must_use]
+pub fn tdiv(a: i32, b: i32) -> i32 {
+    a / b
+}
+
+/// Shift `p` down until every component fits in a signed byte, then enforce the
+/// minimum depth `z >= 4` (LL140 rule).
+#[must_use]
+pub fn normalise_point(p: [i32; 3]) -> [i32; 3] {
+    let mut q = p;
+    for _ in 0..16 {
+        let biggest = q[0].abs().max(q[1].abs()).max(q[2].abs());
+        if biggest <= 255 {
+            break;
+        }
+        q = [q[0] >> 1, q[1] >> 1, q[2] >> 1];
+    }
+    if q[2] < 4 {
+        q[2] = 4;
+    }
+    q
+}
+
+/// Apply the orientation matrix to a ship-space vector: `(m * v) >> 8`.
+fn rotate(m: &Matrix3, v: [i16; 3]) -> [i32; 3] {
+    let mut out = [0i32; 3];
+    for (row, matrix_row) in m.iter().enumerate() {
+        let mut sum: i32 = 0;
+        for (coefficient, component) in matrix_row.iter().zip(v.iter()) {
+            sum += i32::from(*coefficient) * i32::from(*component);
+        }
+        out[row] = sum >> 8;
+    }
+    out
+}
+
+/// Project a whole ship according to the reference pipeline:
+/// whole-ship culling, per-vertex screen coordinates, back-face visibility and
+/// edge visibility.
+#[must_use]
+pub fn project_ship(shape: &ShipBlueprint, pose: &ShipPose) -> ShipProjection {
+    let centre = pose.centre;
+    let cull = if centre[2] <= 0 {
+        Some(CullReason::Behind)
+    } else if (centre[2] >> 8) >= 192 {
+        Some(CullReason::Far)
+    } else if centre[0].abs() >= centre[2] {
+        Some(CullReason::OutsideFovX)
+    } else if centre[1].abs() >= centre[2] {
+        Some(CullReason::OutsideFovY)
+    } else {
+        None
+    };
+
+    let mut vertices = [(0i32, 0i32); 15];
+    for (index, vertex) in shape.vertices.iter().enumerate() {
+        let rotated = rotate(&pose.orientation, [vertex.x, vertex.y, vertex.z]);
+        let point = [
+            centre[0] + rotated[0],
+            centre[1] + rotated[1],
+            centre[2] + rotated[2],
+        ];
+        let q = normalise_point(point);
+        vertices[index] = (128 + tdiv(256 * q[0], q[2]), 96 - tdiv(256 * q[1], q[2]));
+    }
+
+    let mut faces = [false; 7];
+    if cull.is_none() {
+        for (index, face) in shape.faces.iter().enumerate() {
+            let normal = rotate(
+                &pose.orientation,
+                [face.normal_x, face.normal_y, face.normal_z],
+            );
+            let dot = i64::from(normal[0]) * i64::from(centre[0])
+                + i64::from(normal[1]) * i64::from(centre[1])
+                + i64::from(normal[2]) * i64::from(centre[2]);
+            faces[index] = dot < 0;
+        }
+    }
+
+    let mut edges = Vec::new();
+    if cull.is_none() {
+        for (index, edge) in shape.edges.iter().enumerate() {
+            let visible = faces[usize::from(edge.faces[0])] || faces[usize::from(edge.faces[1])];
+            if visible {
+                edges.push((
+                    index as u8,
+                    vertices[usize::from(edge.from)],
+                    vertices[usize::from(edge.to)],
+                ));
+            }
+        }
+    }
+
+    ShipProjection {
+        cull,
+        faces,
+        vertices,
+        edges,
+    }
+}
+
+/// Names of the deterministic projection scenes, in fixture order.
+pub const SCENE_NAMES: [&str; 9] = [
+    "front",
+    "rear",
+    "near",
+    "side",
+    "outside_fov_x",
+    "far",
+    "behind",
+    "yaw_45",
+    "pitch_minus_45",
+];
+
+/// Pose of one of the deterministic scenes, or `None` for an unknown name.
+#[must_use]
+pub fn scene_pose(name: &str) -> Option<ShipPose> {
+    let (centre, orientation) = match name {
+        "front" => ([0, 0, 512], YAW_180),
+        "rear" => ([0, 0, 512], IDENTITY),
+        "near" => ([0, 0, 300], YAW_180),
+        "side" => ([384, 0, 640], IDENTITY),
+        "outside_fov_x" => ([640, 0, 640], IDENTITY),
+        "far" => ([0, 0, 49152], IDENTITY),
+        "behind" => ([0, 0, -500], IDENTITY),
+        "yaw_45" => ([0, 0, 576], YAW_45),
+        "pitch_minus_45" => ([0, 0, 512], PITCH_MINUS_45),
+        _ => return None,
+    };
+    Some(ShipPose {
+        centre,
+        orientation,
+    })
 }

@@ -94,28 +94,35 @@ TT54/TT24 либо в чтении ассемблера.
 - T06_VERIFY пока НЕ зелёный (ожидаемо): нет `render.rs`/`render_scenes.rs`,
   в `ship_geometry` 6 тестов < 12.
 
-### Почему Tiel не работал и что исправлено
+### Маршрут исполнителя после отказа от Tiel (29.11.2026)
 
-- `192.168.0.124` — эта же машина. DSH смотрел на Unsloth Studio (порт 8888),
-  а Studio на любой ключ отвечает 401 (нужна своя сессия/токен).
-- Исправлен профиль `C:\Users\Darlock\.dsh\profiles\desktop\cordis.patch.yml`:
-  `baseURL: http://127.0.0.1:52882/v1` (прямой `llama-server`),
-  id модели `peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF` (без `:UD-IQ3_XXS` —
-  сервер отдаёт именно этот alias; вариант с тегом тоже принимал 200).
-- В `C:\Users\Darlock\.dsh\.credentials.yaml` ключ `UNSLOTH_API_KEY` заменён на
-  ключ llama-server из `C:\Users\Darlock\.unsloth\studio\auth\llama_api_key_2ffde5710d23428b`
-  (43 символа). Проверено: `/v1/models` и `/v1/chat/completions` → 200.
-- Нужен рестарт DSH и новый чат (`allowedModels` сэмплируется при старте сессии).
-  После рестарта: `list_subagent_models(provider="unsloth")` и тест-спавн
-  «прочитай `docs/STATUS.md`, перечисли 3 факта».
-- Порт 52882 виден в командной строке `llama-server.exe`; если Studio
-  перезапустит сервер на другом порту — поправить `baseURL`.
+- Tiel (unsloth, `llama-server`) снят с задач: после перезапуска DSH
+  `llama-server.exe` не работает (бывший порт 57420 не слушается), Unsloth
+  Studio закрыт. Попытка вести двух исполнителей не удалась; остаёмся на одном.
+- Единственный исполнитель — **Qwen coder** в Strata. Движок `strata.exe` держит
+  pack `C:\MODEl_LLM\packs\coder-iq1_m` (Qwen3.8-Flash-Next coder, контекст
+  393216) и отдаёт OpenAI-совместимый API на `http://127.0.0.1:18500/v1`.
+  Ключ — поле `api_key` из `C:\Users\Darlock\.strata\data\native-instances\6f238c11-cd72-47d2-b3f6-20eeadfe182f.json`
+  (64 символа; при перезапуске Strata инстанс и ключ меняются).
+- Профиль `C:\Users\Darlock\.dsh\profiles\desktop\cordis.patch.yml`: у провайдера
+  `qwen` теперь `baseURL: http://127.0.0.1:18500/v1`. id модели в
+  `allowedModels` оставлен `swift-iq3_xxs`, но Strata принимает любое имя модели
+  и реально отвечает моделью `coder-iq1_m`; отдельного id в DSH не требуется.
+- Ключ `QWEN_API_KEY` в `C:\Users\Darlock\.dsh\.credentials.yaml` заменён на
+  текущий Strata `api_key`. Проверено: `/v1/models` и `/v1/chat/completions` → 200
+  на 18500 (ключ из инстанс-файла, без ключа — 401).
+- Проверка маршрута из DSH: субагент `qwen-probe` прочитал `docs/STATUS.md` и
+  выдал 3 факта; значит вызовы через DSH работают с этой конфигурацией.
+- Приёмки T06 всё это не меняет: T06-B/T06-C те же, исполнитель — Qwen coder.
+- Держим в уме: `allowedModels` сэмплируется при старте сессии, поэтому новый
+  чат может потребоваться только если менять список моделей; смена `baseURL`
+  подхватывается без рестарта DSH (проверено тест-спавном).
 
 ### Следующие шаги
 
-1. **task-2 / T06-B** (Tiel): проекция, нормализация, culling, сцены в
-   `ships.rs`; тесты к фикстуре (§4, §5.1, §7 спеки).
-2. **task-3 / T06-C** (qwen, `blocked_by` task-2): `render.rs`,
+1. **task-2 / T06-B** (Qwen coder, owner `qwen-t06b`): проекция, нормализация,
+   culling, сцены в `ships.rs`; тесты к фикстуре (§4, §5.1, §7 спеки).
+2. **task-3 / T06-C** (Qwen coder, `blocked_by` task-2): `render.rs`,
    `render_scenes.rs`, `--scene` (§5.2, §7.10–13).
 3. Лид: `T06_VERIFY.ps1` → ACCEPT; обновить `docs/STATUS.md`; коммит.
 
