@@ -6,6 +6,7 @@
 //! * `--scene <name>` — отчёт сцены проекции (T06);
 //! * `--station [name]` — отчёт сцены станции Coriolis (T09-A);
 //! * `--flight` — flight demo (T07);
+//! * `--dock` — демо стыковки со станцией (T09-B);
 //! * `--voice` — голосовой канал T08 (stdin + TCP 127.0.0.1:47890);
 //! * `--help` — справка.
 
@@ -16,6 +17,7 @@ use std::thread;
 
 use elite_app::commands::{execute, parse};
 use elite_app::demo::run_demo;
+use elite_app::dock_demo::dock_lines;
 use elite_app::flight_demo::flight_lines;
 use elite_app::game::Game;
 use elite_app::render::{scene_report, station_lines, station_report};
@@ -39,6 +41,7 @@ fn main() -> ExitCode {
         Some("--scene" | "scene") => run_scene_mode(args.get(1).map(String::as_str)),
         Some("--station" | "station") => run_station_mode(args.get(1).map(String::as_str)),
         Some("--flight" | "flight") => run_flight_mode(),
+        Some("--dock" | "dock") => run_dock_mode(),
         Some("--voice" | "voice") => run_voice(),
         Some(other) => {
             eprintln!("Неизвестный аргумент: {other}");
@@ -58,6 +61,7 @@ Elite — вертикальный срез T04 (Lave, рынок, прыжок,
   cargo run -p elite_app -- --play       интерактивная консольная игра
   cargo run -p elite_app -- --demo       неинтерактивный сценарий
   cargo run -p elite_app -- --flight       deterministic flight demo (T07)
+  cargo run -p elite_app -- --dock       демо стыковки со станцией (T09-B)
   cargo run -p elite_app -- --voice       голосовой TCP-канал (T08)
   cargo run -p elite_app -- --scene <name>   scene report: front, rear, near, side, outside_fov_x, far, behind, yaw_45, pitch_minus_45
   cargo run -p elite_app -- --station [name]   station report: те же сцены; без имени — все 9 + STATUS (T09-A)
@@ -120,6 +124,15 @@ fn run_station_mode(name: Option<&str>) -> ExitCode {
 
 fn run_flight_mode() -> ExitCode {
     for line in flight_lines() {
+        println!("{line}");
+    }
+    ExitCode::SUCCESS
+}
+
+/// `--dock` (T09-B): печатает сценарии стыковки [`dock_lines`] построчно,
+/// последняя строка — `STATUS: t09b-dock-ok`.
+fn run_dock_mode() -> ExitCode {
+    for line in dock_lines() {
         println!("{line}");
     }
     ExitCode::SUCCESS

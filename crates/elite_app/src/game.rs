@@ -27,6 +27,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use elite_core::commander::Commander;
+use elite_core::docking::{check_docking, DockOutcome, StationApproach};
+use elite_core::flight::Orientation;
 use elite_core::market::{Market, TradeError, Wallet, ITEMS};
 use elite_core::rng::Rng;
 use elite_core::save::{SaveError, SaveGame};
@@ -159,6 +161,23 @@ impl fmt::Display for JumpError {
 
 impl std::error::Error for JumpError {}
 
+/// Отказ стыковки до проверок `ISDK` (`T09-B`): станции нет в состоянии игры.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DockError {
+    /// В [`Game`] нет данных о станции (`station_approach` не задан).
+    NoStation,
+}
+
+impl fmt::Display for DockError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NoStation => write!(f, "нет станции для стыковки"),
+        }
+    }
+}
+
+impl std::error::Error for DockError {}
+
 /// Ошибка сохранения или загрузки файла своего формата.
 #[derive(Debug)]
 pub enum SaveFileError {
@@ -198,6 +217,7 @@ pub struct Game {
     market: Market,
     rng: Rng,
     docked: bool,
+    station_approach: Option<StationApproach>,
     systems: Vec<SystemInfo>,
 }
 
@@ -239,6 +259,7 @@ impl Game {
             market,
             rng: Rng::with_default_seed(),
             docked: false,
+            station_approach: None,
             systems,
         })
     }
@@ -269,6 +290,40 @@ impl Game {
     #[must_use]
     pub fn docked(&self) -> bool {
         self.docked
+    }
+
+    /// Данные станции для проверок `ISDK`, если станция в зоне видимости.
+    #[must_use]
+    pub fn station_approach(&self) -> Option<&StationApproach> {
+        self.station_approach.as_ref()
+    }
+
+    /// Задать данные станции для проверок `ISDK` (или сбросить их).
+    pub fn set_station_approach(&mut self, approach: Option<StationApproach>) {
+        self.station_approach = approach;
+    }
+
+    /// Попытка стыковки: проверки `ISDK` (`check_docking`) и исход `MA62`.
+    ///
+    /// `Docked` выставляет флаг `DOCKED` (через [`Game::dock`]), а `MinorDamage`
+    /// и `Death` флаг не трогают: модели щитов и разрушения корабля пока нет.
+    /// Тихий отказ гейта близости (`MA65`, `outcome == None`) означает, что
+    /// стыковаться не с чем, и тоже даёт [`DockError::NoStation`].
+    pub fn try_dock(
+        &mut self,
+        orientation: &Orientation,
+        delta: u8,
+    ) -> Result<DockOutcome, DockError> {
+        let station = self.station_approach.as_ref().ok_or(DockError::NoStation)?;
+        let report = check_docking(station, orientation, delta);
+        match report.outcome {
+            Some(DockOutcome::Docked) => {
+                self.dock();
+                Ok(DockOutcome::Docked)
+            }
+            Some(outcome) => Ok(outcome),
+            None => Err(DockError::NoStation),
+        }
     }
 
     /// Номер текущей системы.
