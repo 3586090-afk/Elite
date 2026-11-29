@@ -47,6 +47,7 @@
 | T06 | Геометрия кораблей и проекция одного объекта | `docs/tasks/T06_geometry.md` (REVISION 2) | **ACCEPT 29.11.2026** (`T06_VERIFY.ps1`: 16/16 exit 0) | `docs/tasks/T06_VERIFY.ps1` |
 | T07 | Полёт: углы alpha/beta, поворот (MVS4), нормализация (NORM), скорость и движение (MVEIT) | `docs/tasks/T07_flight.md` (REVISION 1) | **ACCEPT 29.11.2026** (`T07_VERIFY.ps1`: 14/14 exit 0) | `docs/tasks/T07_VERIFY.ps1` |
 | T08 | Голосовое управление: микрофон/Vosk -> TCP -> `elite_app --voice` | `docs/tasks/T08_voice.md` (REVISION 2) | **ACCEPT 29.11.2026** (`T08_VERIFY.ps1`: 15/15 exit 0) | `docs/tasks/T08_VERIFY.ps1` |
+| T09 | Станция Coriolis: blueprint и проекция (этап A) | `docs/tasks/T09_station.md` (REVISION 1) | **ACCEPT 29.11.2026** (`T09_VERIFY.ps1`: 15/15 exit 0) | `docs/tasks/T09_VERIFY.ps1` |
 
 ## Готово к работе (сделал лид)
 
@@ -145,7 +146,13 @@ TT54/TT24 либо в чтении ассемблера.
 3. **T08 — DONE/ACCEPT 29.11.2026**: `T08_VERIFY.ps1` 15/15 exit 0 (голосовое
    управление, TCP-мост, регрессии T05/T06/T07); `cargo test --workspace` —
    123 теста, 0 failed (см. «Маршрут исполнителя на T08»).
-4. **Следующая задача** — по `docs/ROADMAP.md`.
+4. **T09-A — DONE/ACCEPT 29.11.2026**: станция Coriolis (blueprint 16/28/14,
+   обобщённая проекция `ProjectedShape`/`project_shape`, CLI `--station`,
+   независимая фикстура 9 сцен); `T09_VERIFY.ps1` 15/15 exit 0,
+   `cargo test --workspace` — 132 теста, 0 failed. Спека
+   `docs/tasks/T09_station.md` (REVISION 1).
+5. **Следующая задача — T09-B: стыковка** (исследование
+   `docs/tasks/T09B_docking_research.md`, спека ещё не написана).
 
 ### Напоминание исполнителям
 

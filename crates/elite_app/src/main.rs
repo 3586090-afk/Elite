@@ -4,6 +4,7 @@
 //! * `--play` — интерактивная консольная игра;
 //! * `--demo` — неинтерактивный сценарий на реальных данных;
 //! * `--scene <name>` — отчёт сцены проекции (T06);
+//! * `--station [name]` — отчёт сцены станции Coriolis (T09-A);
 //! * `--flight` — flight demo (T07);
 //! * `--voice` — голосовой канал T08 (stdin + TCP 127.0.0.1:47890);
 //! * `--help` — справка.
@@ -17,7 +18,7 @@ use elite_app::commands::{execute, parse};
 use elite_app::demo::run_demo;
 use elite_app::flight_demo::flight_lines;
 use elite_app::game::Game;
-use elite_app::render::scene_report;
+use elite_app::render::{scene_report, station_lines, station_report};
 use elite_app::report::core_report;
 
 fn main() -> ExitCode {
@@ -36,6 +37,7 @@ fn main() -> ExitCode {
         Some("--play" | "play") => run_play(),
         Some("--demo" | "demo") => run_demo_mode(),
         Some("--scene" | "scene") => run_scene_mode(args.get(1).map(String::as_str)),
+        Some("--station" | "station") => run_station_mode(args.get(1).map(String::as_str)),
         Some("--flight" | "flight") => run_flight_mode(),
         Some("--voice" | "voice") => run_voice(),
         Some(other) => {
@@ -58,6 +60,7 @@ Elite — вертикальный срез T04 (Lave, рынок, прыжок,
   cargo run -p elite_app -- --flight       deterministic flight demo (T07)
   cargo run -p elite_app -- --voice       голосовой TCP-канал (T08)
   cargo run -p elite_app -- --scene <name>   scene report: front, rear, near, side, outside_fov_x, far, behind, yaw_45, pitch_minus_45
+  cargo run -p elite_app -- --station [name]   station report: те же сцены; без имени — все 9 + STATUS (T09-A)
   cargo run -p elite_app -- --help       эта справка"
     );
 }
@@ -75,6 +78,33 @@ fn run_scene_mode(name: Option<&str>) -> ExitCode {
     match scene_report(scene) {
         None => {
             eprintln!("No such scene: {scene}");
+            eprintln!(
+                "Known scenes: {}",
+                elite_core::ships::SCENE_NAMES.join(", "),
+            );
+            ExitCode::from(2)
+        }
+        Some(report) => {
+            println!("{report}");
+            ExitCode::SUCCESS
+        }
+    }
+}
+
+fn run_station_mode(name: Option<&str>) -> ExitCode {
+    let name = match name {
+        None => {
+            for line in station_lines() {
+                println!("{line}");
+            }
+            return ExitCode::SUCCESS;
+        }
+        Some(name) => name,
+    };
+
+    match station_report(name) {
+        None => {
+            eprintln!("No such station scene: {name}");
             eprintln!(
                 "Known scenes: {}",
                 elite_core::ships::SCENE_NAMES.join(", "),

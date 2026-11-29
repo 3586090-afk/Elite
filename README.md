@@ -40,6 +40,7 @@ C:\Users\Darlock\Desktop\Elit NEW\elite-source-code-library-main
 cargo test --workspace                                    # тесты ядра
 cargo run -p elite_app                                    # отчёт ядра (Lave, DORND)
 cargo run -p elite_app -- --voice                         # голосовой режим (T08)
+cargo run -p elite_app -- --station [name]  # отчёт сцены станции Coriolis (T09-A)
 cargo run -p elite_tools -- dump-galaxy0                  # дамп 256 систем
 cargo run -p elite_tools                                    # подсказка, код возврата 2
 ```
@@ -59,6 +60,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T01_VERIFY.ps1"
 `..\_setup\voice\venv\Scripts\python.exe`) шлёт команды `dock/ecm/missile/fire/repair`,
 `jump N`, `buy I Q`, `save elite.sav`. Проверка моста без микрофона:
 `python docs\tasks\voice_bridge.py --dry-run < docs\tasks\T08_phrases.txt`.
+
+Станция (T09-A): `cargo run -p elite_app -- --station` печатает отчёты станции
+Coriolis во всех 9 детерминированных сценах и строку `STATUS: t09-station-ok`;
+`--station <name>` — только выбранную сцену (строка вида
+`station <name>: visible|hidden(<reason>), faces <indices|none>, edges N/28`).
+Неизвестная сцена — сообщение в stderr и код возврата 2. Станция — только
+blueprint 16/28/14 и проекция: полёта к ней, стыковки и вращения пока нет (T09-B).
 
 ## Что делает приложение
 

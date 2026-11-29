@@ -6,7 +6,7 @@
 //! Everything below stays integer: screen coordinates are `(i32, i32)` pairs of
 //! the 256x192 projection frame (see DEVIATION T06-3, they may leave the frame).
 
-use elite_core::ships;
+use elite_core::{ships, station};
 
 /// One screen segment: the endpoints of a visible edge.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -90,4 +90,54 @@ pub fn scene_report(name: &str) -> Option<String> {
         projection.edges.len(),
         ships::VIPER_EDGES.len(),
     ))
+}
+
+/// One-line report of the Coriolis station in a deterministic scene:
+/// `station <name>: visible|hidden(<reason>), faces <indices|none>, edges <N>/28`.
+/// `None` for an unknown scene name.
+#[must_use]
+pub fn station_report(name: &str) -> Option<String> {
+    let pose = ships::scene_pose(name)?;
+    let projection = ships::project_shape(&station::coriolis(), &pose);
+
+    let visibility = match projection.cull {
+        None => "visible".to_string(),
+        Some(reason) => format!("hidden({})", cull_label(reason)),
+    };
+
+    let face_labels: Vec<String> = (0..projection.faces.len())
+        .filter(|index| projection.faces[*index])
+        .map(|index| index.to_string())
+        .collect();
+    let faces = if face_labels.is_empty() {
+        "none".to_string()
+    } else {
+        face_labels.join(",")
+    };
+
+    Some(format!(
+        "station {}: {}, faces {}, edges {}/{}",
+        name,
+        visibility,
+        faces,
+        projection.edges.len(),
+        station::CORIOLIS_EDGES.len(),
+    ))
+}
+
+/// Reports of the Coriolis station in every deterministic scene, in
+/// `ships::SCENE_NAMES` order, plus the T09-A status line.
+#[must_use]
+pub fn station_lines() -> Vec<String> {
+    let mut lines: Vec<String> = ships::SCENE_NAMES
+        .iter()
+        .filter_map(|name| station_report(name))
+        .collect();
+    assert_eq!(
+        lines.len(),
+        ships::SCENE_NAMES.len(),
+        "every scene name must have a station report"
+    );
+    lines.push("STATUS: t09-station-ok".to_string());
+    lines
 }

@@ -35,15 +35,21 @@
   команды `dock/ecm/missile/fire/repair`, флаг `DOCKED`; 6 тестов `tests/voice.rs`;
   мост `docs/tasks/voice_bridge.py` (`--dry-run` — 21/21 строк), модель в
   `_setup\voice\models\vosk-model-small-ru-0.22`.
+- **T09-A ACCEPT** (`docs/tasks/T09_VERIFY.ps1`, 15/15 exit 0): станция Coriolis —
+  blueprint 16/28/14 из `ship_coriolis.asm`, обобщённая проекция
+  (`ProjectedShape`/`project_shape`, Viper-адаптер `project_ship` не изменён),
+  CLI `elite_app --station [name]`, независимая фикстура 9 сцен, 9 тестов
+  `station_geometry.rs`; T09-B (стыковка) — исследование
+  `docs/tasks/T09B_docking_research.md`.
 - Все приёмки прогоняются одной командой:
   `powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T05_VERIFY.ps1"`
   (внутри вызывает `T04_VERIFY.ps1`, а тот — `T01`–`T03`).
-- `cargo test --workspace` — **123 теста, 0 failed**:
+- `cargo test --workspace` — **132 теста, 0 failed**:
   - 12 numeric, 13 market, 13 commander/save, 13 names, 12 ship geometry,
-    10 flight (`flight_fixtures.rs`);
+    10 flight, 9 station geometry (`station_geometry.rs`);
   - 1 `dump_galaxy0` (`elite_tools/tests`);
   - 49 `elite_app` (5 start/market, 9 nav/jump, 9 trading, 6 save/load,
-    6 render scenes, 3 demo/CLI, 5 flight demo, 6 voice);
+    6 render scenes, 3 demo/CLI, 5 flight demo, 6 voice).
 - `elite_app`: без аргументов — отчёт T01 (`Lave: system 7`, `STATUS: core-online`);
   `--play` — интерактивный срез; `--demo` — сценарий, `STATUS: t04-demo-ok`.
 - `elite_tools dump-galaxy0`: 256 строк, система 0 — `0 2 90 …`,
@@ -172,6 +178,19 @@ build`; `game.rs` — флаг `docked` (+ сброс при успешном ju
 статусе; `main.rs --voice` — stdin+TCP через `std::sync::mpsc`, EOF stdin не
 завершает игру при живом TCP.
 
+## T09-A: что именно реализовано
+
+`crates/elite_core/src/ships.rs`: `ShipBlueprint` — срезы (`vertices/edges/faces`),
+`ProjectedShape` и `project_shape` для фигур любого размера; `project_ship`
+остаётся Viper-адаптером (15/7, T06 16/16).
+`crates/elite_core/src/station.rs`: `CORIOLIS_VERTICES/EDGES/FACES` (16/28/14),
+`CORIOLIS_NORMAL_SCALE=1`, `STATION_VISIBILITY=120`, `STATION_ENERGY=240`,
+`STATION_AREA=160*160`, `STATION_SPEED=0`, `coriolis()`.
+`crates/elite_app`: `station_report`/`station_lines` в `render.rs`, режим
+`--station [name]` (10 строк + `STATUS: t09-station-ok`, неизвестная сцена — exit 2).
+Фикстура `crates/elite_core/tests/data/coriolis_projection_expected.rs` генерируется
+независимой Python-моделью `docs/tasks/T09_gen_station.py` (парсит asm).
+
 ## Реализовано частично
 
 - Рынок: ядро T02 и текстовый CLI-экран; экранов `TT167`/`TT213`/`TT219` нет.
@@ -190,6 +209,8 @@ build`; `game.rs` — флаг `docked` (+ сброс при успешном ju
 - `elite_app --play` — только станционное меню: рынок, статус, прыжок, файлы.
 - `ecm`/`missile`/`fire`/`repair` — `not available in this build` (DEVIATION T08-1);
   `dock` ставит флаг `DOCKED` без станции (T08-4).
+- Станция T09-A — только blueprint и проекция; полёта к станции, стыковки,
+  вылета и вращения станции нет (T09-B).
 
 ## История REWORK
 
@@ -218,9 +239,9 @@ build`; `game.rs` — флаг `docked` (+ сброс при успешном ju
 
 ## Следующая конкретная задача
 
-**T08 ACCEPT (29.11.2026)**: `docs/tasks/T08_VERIFY.ps1` — 15/15 exit 0,
-`cargo test --workspace` — 123 теста, 0 failed; fmt/check/clippy — exit 0.
-Следующая задача — по `docs/ROADMAP.md` (станция/бой/интерактивный полёт), спека
-ещё не написана.
+**T09-A ACCEPT (29.11.2026)**: `docs/tasks/T09_VERIFY.ps1` — 15/15 exit 0,
+`cargo test --workspace` — 132 теста, 0 failed; fmt/check/clippy — exit 0.
+Следующая задача — **T09-B: стыковка** (исследование
+`docs/tasks/T09B_docking_research.md`; спека ещё не написана).
 
 - T06-A/B/C и T07 — DONE/ACCEPT (см. «Работает и проверено» и `docs/ORCHESTRATION.md`).

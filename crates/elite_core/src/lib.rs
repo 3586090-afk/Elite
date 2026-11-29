@@ -6,4 +6,5 @@ pub mod math;
 pub mod rng;
 pub mod save;
 pub mod ships;
+pub mod station;
 pub mod universe;

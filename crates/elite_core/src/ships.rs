@@ -37,11 +37,16 @@ pub struct ShipFace {
 }
 
 /// A whole ship: vertices, edges, face normals and the normal scale factor.
+///
+/// The three geometry tables are borrowed `'static` slices, so a blueprint can
+/// describe any number of vertices, edges and faces: nothing here is tied to
+/// the Viper counts. The reference tables themselves stay plain arrays and are
+/// exposed through [`viper`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ShipBlueprint {
-    pub vertices: [ShipVertex; 15],
-    pub edges: [ShipEdge; 20],
-    pub faces: [ShipFace; 7],
+    pub vertices: &'static [ShipVertex],
+    pub edges: &'static [ShipEdge],
+    pub faces: &'static [ShipFace],
     pub normal_scale: u8,
 }
 
@@ -334,9 +339,9 @@ pub const VIPER_NORMAL_SCALE: u8 = 1;
 #[must_use]
 pub fn viper() -> ShipBlueprint {
     ShipBlueprint {
-        vertices: VIPER_VERTICES,
-        edges: VIPER_EDGES,
-        faces: VIPER_FACES,
+        vertices: &VIPER_VERTICES,
+        edges: &VIPER_EDGES,
+        faces: &VIPER_FACES,
         normal_scale: VIPER_NORMAL_SCALE,
     }
 }
@@ -413,8 +418,23 @@ pub type ScreenPoint = (i32, i32);
 /// Visible wireframe edge: table index plus both screen endpoints.
 pub type ProjectedEdge = (u8, ScreenPoint, ScreenPoint);
 
+/// Result of projecting one ship with geometry of any size: cull reason,
+/// per-face visibility, screen vertices and the visible wireframe edges (edge
+/// index plus both screen endpoints). Every vector has exactly the length of
+/// the matching blueprint table.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ProjectedShape {
+    pub cull: Option<CullReason>,
+    pub faces: Vec<bool>,
+    pub vertices: Vec<ScreenPoint>,
+    pub edges: Vec<ProjectedEdge>,
+}
+
 /// Result of projecting one ship: cull reason, visible faces, screen vertices
 /// and the visible wireframe edges (edge index plus both screen endpoints).
+///
+/// Fixed-size view of [`ProjectedShape`] for the 15-vertex / 7-face Viper
+/// tables, kept for the renderer and the reference fixture.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ShipProjection {
     pub cull: Option<CullReason>,
@@ -460,11 +480,11 @@ fn rotate(m: &Matrix3, v: [i16; 3]) -> [i32; 3] {
     out
 }
 
-/// Project a whole ship according to the reference pipeline:
+/// Project a whole ship of any size according to the reference pipeline:
 /// whole-ship culling, per-vertex screen coordinates, back-face visibility and
-/// edge visibility.
+/// edge visibility. Vector lengths follow the blueprint table lengths.
 #[must_use]
-pub fn project_ship(shape: &ShipBlueprint, pose: &ShipPose) -> ShipProjection {
+pub fn project_shape(shape: &ShipBlueprint, pose: &ShipPose) -> ProjectedShape {
     let centre = pose.centre;
     let cull = if centre[2] <= 0 {
         Some(CullReason::Behind)
@@ -478,8 +498,8 @@ pub fn project_ship(shape: &ShipBlueprint, pose: &ShipPose) -> ShipProjection {
         None
     };
 
-    let mut vertices = [(0i32, 0i32); 15];
-    for (index, vertex) in shape.vertices.iter().enumerate() {
+    let mut vertices = Vec::with_capacity(shape.vertices.len());
+    for vertex in shape.vertices {
         let rotated = rotate(&pose.orientation, [vertex.x, vertex.y, vertex.z]);
         let point = [
             centre[0] + rotated[0],
@@ -487,21 +507,23 @@ pub fn project_ship(shape: &ShipBlueprint, pose: &ShipPose) -> ShipProjection {
             centre[2] + rotated[2],
         ];
         let q = normalise_point(point);
-        vertices[index] = (128 + tdiv(256 * q[0], q[2]), 96 - tdiv(256 * q[1], q[2]));
+        vertices.push((128 + tdiv(256 * q[0], q[2]), 96 - tdiv(256 * q[1], q[2])));
     }
 
-    let mut faces = [false; 7];
-    if cull.is_none() {
-        for (index, face) in shape.faces.iter().enumerate() {
-            let normal = rotate(
-                &pose.orientation,
-                [face.normal_x, face.normal_y, face.normal_z],
-            );
-            let dot = i64::from(normal[0]) * i64::from(centre[0])
-                + i64::from(normal[1]) * i64::from(centre[1])
-                + i64::from(normal[2]) * i64::from(centre[2]);
-            faces[index] = dot < 0;
+    let mut faces = Vec::with_capacity(shape.faces.len());
+    for face in shape.faces {
+        if cull.is_some() {
+            faces.push(false);
+            continue;
         }
+        let normal = rotate(
+            &pose.orientation,
+            [face.normal_x, face.normal_y, face.normal_z],
+        );
+        let dot = i64::from(normal[0]) * i64::from(centre[0])
+            + i64::from(normal[1]) * i64::from(centre[1])
+            + i64::from(normal[2]) * i64::from(centre[2]);
+        faces.push(dot < 0);
     }
 
     let mut edges = Vec::new();
@@ -518,11 +540,46 @@ pub fn project_ship(shape: &ShipBlueprint, pose: &ShipPose) -> ShipProjection {
         }
     }
 
-    ShipProjection {
+    ProjectedShape {
         cull,
         faces,
         vertices,
         edges,
+    }
+}
+
+/// Project the Viper-shaped ship according to the reference pipeline.
+///
+/// Fixed-size wrapper over [`project_shape`] used by the renderer and the
+/// reference fixture: the blueprint must have the Viper table sizes (15
+/// vertices, 7 faces), which `viper()` guarantees.
+#[must_use]
+pub fn project_ship(shape: &ShipBlueprint, pose: &ShipPose) -> ShipProjection {
+    let projected = project_shape(shape, pose);
+
+    assert_eq!(
+        projected.vertices.len(),
+        15,
+        "project_ship is Viper-shaped only: expected 15 vertices, got {}; use project_shape for other ships",
+        projected.vertices.len()
+    );
+    assert_eq!(
+        projected.faces.len(),
+        7,
+        "project_ship is Viper-shaped only: expected 7 faces, got {}; use project_shape for other ships",
+        projected.faces.len()
+    );
+
+    let mut vertices = [(0i32, 0i32); 15];
+    vertices.copy_from_slice(&projected.vertices);
+    let mut faces = [false; 7];
+    faces.copy_from_slice(&projected.faces);
+
+    ShipProjection {
+        cull: projected.cull,
+        faces,
+        vertices,
+        edges: projected.edges,
     }
 }
 
