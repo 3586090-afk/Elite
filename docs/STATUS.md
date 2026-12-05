@@ -41,15 +41,29 @@
   CLI `elite_app --station [name]`, независимая фикстура 9 сцен, 9 тестов
   `station_geometry.rs`; T09-B (стыковка) — исследование
   `docs/tasks/T09B_docking_research.md`.
+- **T09-B ACCEPT** (`docs/tasks/T09B_VERIFY.ps1`): стыковка Coriolis — целочисленная
+  логика гейта и отказов в `elite_core/src/docking.rs`, CLI `elite_app --dock
+  [scenario]` (11 сценариев + `STATUS: t09b-dock-ok`), регрессии T01–T08 внутри.
+- **T09-C** (`docs/tasks/T09B_VERIFY.ps1`, шаг `dock-test`): отдельный прогонщик
+  трёх сценарных блоков через публичный API игры — модуль
+  `crates/elite_app/src/dock_test.rs`, режим `elite_app --dock-test` (блоки
+  `aimed:` / `no-station:` / `hostile:`, 10 строк + `STATUS: t09c-dock-ok`) и
+  интеграционный тест `crates/elite_app/tests/dock_integration.rs` (7 шт.).
 - Все приёмки прогоняются одной командой:
-  `powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T05_VERIFY.ps1"`
-  (внутри вызывает `T04_VERIFY.ps1`, а тот — `T01`–`T03`).
-- `cargo test --workspace` — **132 теста, 0 failed**:
-  - 12 numeric, 13 market, 13 commander/save, 13 names, 12 ship geometry,
-    10 flight, 9 station geometry (`station_geometry.rs`);
+  `powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T09B_VERIFY.ps1"`
+  (внутри вызывает `T05_VERIFY.ps1`, а тот — `T04_VERIFY.ps1` и `T01`–`T03`).
+- `cargo test --workspace` — **168 тестов, 0 failed**:
+  - ядро: 12 numeric, 13 market, 13 commander/save, 13 names, 17 docking_math,
+    6 юнит-тестов модуля `docking`, 12 ship geometry, 10 flight,
+    9 station geometry (`station_geometry.rs`);
   - 1 `dump_galaxy0` (`elite_tools/tests`);
-  - 49 `elite_app` (5 start/market, 9 nav/jump, 9 trading, 6 save/load,
-    6 render scenes, 3 demo/CLI, 5 flight demo, 6 voice).
+  - 53 `elite_app` (5 start/market, 9 nav/jump, 9 trading, 6 save/load,
+    6 render scenes, 3 demo/CLI + 3 dock_demo, 5 flight demo, 6 voice,
+    7 dock_integration).
+- Проверка «чистого кода» (`docs/tasks/T04_VERIFY.ps1`, шаг `app-clean`) сканирует
+  только `crates/elite_app/src/*.rs` на `\bunsafe\b`: в doc-комментариях это
+  слово теперь не используется (в том числе в новом `dock_test.rs`), иначе приёмка
+  падает ложным «UNSAFE».
 - `elite_app`: без аргументов — отчёт T01 (`Lave: system 7`, `STATUS: core-online`);
   `--play` — интерактивный срез; `--demo` — сценарий, `STATUS: t04-demo-ok`.
 - `elite_tools dump-galaxy0`: 256 строк, система 0 — `0 2 90 …`,
@@ -191,6 +205,45 @@ build`; `game.rs` — флаг `docked` (+ сброс при успешном ju
 Фикстура `crates/elite_core/tests/data/coriolis_projection_expected.rs` генерируется
 независимой Python-моделью `docs/tasks/T09_gen_station.py` (парсит asm).
 
+## T09-B: что именно реализовано
+
+`crates/elite_core/src/docking.rs` — только целые значения в fine units
+(`1.0 = 24576`), без дробной арифметики:
+
+- `in_docking_range(station, delta)` — гейт по каждой оси (`|Δ| < 256`) и
+  проверка старшего бита (`|Δ| & 0x80 == 0`);
+- `check_docking(&StationApproach, &Orientation, u8) -> DockReport { refusal, outcome }` —
+  гейт по близости (вне зоны: `refusal Some(OutOfRange)`, `outcome None`), затем по
+  приоритету: бит врага AI → `Hostile`; носовая проверка → `NoseAngle`;
+  единичный вектор направления/конус → `Heading`/`Cone`; угол крыши слота →
+  `SlotAngle`;
+- отказ ⇒ `outcome Some(failure_outcome(delta))`: `delta < DOCK_MINOR_DELTA (5)` →
+  `MinorDamage { damage: 5, delta_after: 1 }`, иначе `Death`;
+- константы `DOCK_MINOR_DELTA`, `DOCK_MINOR_DAMAGE`, `DOCK_DELTA_AFTER_HIT`.
+
+Тесты: `crates/elite_core/tests/docking_math.rs` (17) и юнит-тесты модуля в
+lib; CLI `elite_app --dock [scenario]` — 11 сценарных строк вида
+`dock <name>: <outcome> (<reason>)` + `STATUS: t09b-dock-ok`, неизвестный
+сценарий — exit 2; интеграционные тесты `crates/elite_app/tests/dock_demo.rs`.
+
+## T09-C: что именно реализовано
+
+- Модуль `crates/elite_app/src/dock_test.rs` (только `std`, целые значения):
+  три функции строк сценария и статусная строка `STATUS_LINE =
+  "STATUS: t09c-dock-ok"`. Сценарии: `aimed` (станция `(0, 0, 100)`, враг выкл.,
+  исход `docked`, флаг ставится), `no-station` (`try_dock` → ошибка «нет станции»,
+  флаг не выставлен) и `hostile` (бит 7 AI-байта, отказ ISDK по причине
+  `Hostile`, при `DELTA >= DOCK_MINOR_DELTA` исход MA62 — `death`).
+- Публичный API игры для этих сценариев: `Game::set_station_approach(...)` и
+  `Game::try_dock(&Orientation, u8) -> Result<DockOutcome, DockError>`
+  (`game.rs`, `DockError` экспортируется из `lib.rs`).
+- Режимы CLI: `elite_app --dock [scenario]` (T09-B) и `elite_app --dock-test`
+  (три блока по 3/3/4 строк, тег `aimed:` / `no-station:` / `hostile:`, всего
+  10 теговых строк + статусная строка = 11); обе перечислены в `--help`.
+- Интеграционный тест `crates/elite_app/tests/dock_integration.rs` (7 шт.):
+  вердикт каждого сценария, состояние флага, детерминированность и уникальность
+  имён сценариев, а также то, что CLI печатает все три блока.
+
 ## Реализовано частично
 
 - Рынок: ядро T02 и текстовый CLI-экран; экранов `TT167`/`TT213`/`TT219` нет.
@@ -209,8 +262,10 @@ build`; `game.rs` — флаг `docked` (+ сброс при успешном ju
 - `elite_app --play` — только станционное меню: рынок, статус, прыжок, файлы.
 - `ecm`/`missile`/`fire`/`repair` — `not available in this build` (DEVIATION T08-1);
   `dock` ставит флаг `DOCKED` без станции (T08-4).
-- Станция T09-A — только blueprint и проекция; полёта к станции, стыковки,
-  вылета и вращения станции нет (T09-B).
+- Станция T09-A — blueprint и проекция; полёт к станции (`--station` показывает
+  только отчёт), вылет, вращение станции и интерактивный докинг-экран не реализованы.
+  Стыковка реализована как функция ядра и CLI-проверка (T09-B/T09-C); привязка к
+  игровому циклу `--play`/`--voice` ещё не добавлена.
 
 ## История REWORK
 
@@ -239,9 +294,16 @@ build`; `game.rs` — флаг `docked` (+ сброс при успешном ju
 
 ## Следующая конкретная задача
 
-**T09-A ACCEPT (29.11.2026)**: `docs/tasks/T09_VERIFY.ps1` — 15/15 exit 0,
-`cargo test --workspace` — 132 теста, 0 failed; fmt/check/clippy — exit 0.
-Следующая задача — **T09-B: стыковка** (исследование
-`docs/tasks/T09B_docking_research.md`; спека ещё не написана).
+**T09-B/C ACCEPT**: `docs/tasks/T09B_VERIFY.ps1` — **12/12 exit 0, `T09B ACCEPT`**
+(лог `target\tmp\t09b_run2.txt`), регрессии T05–T09-A все ACCEPT;
+`cargo test --workspace` — 168 тестов, 0 failed; fmt/check/clippy — exit 0.
+
+Дальше по плану (см. `docs/HANDOVER.md` §5):
+
+1. **Интеграция стыковки в игровой цикл**: `commands::dock` → `Game::try_dock`,
+   запрет `jump`/огня при `DOCKED`, добавление вылета (`launch`).
+2. Отдельно: `DockError::NotInRange`, чтобы тихий отказ вне зоны не маскировался
+   под «нет станции» (сейчас в `Game::try_dock`).
+3. Затем **T10** — бой/ИИ/оборудование по `docs/ROADMAP.md`.
 
 - T06-A/B/C и T07 — DONE/ACCEPT (см. «Работает и проверено» и `docs/ORCHESTRATION.md`).

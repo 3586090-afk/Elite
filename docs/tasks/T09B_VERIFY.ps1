@@ -15,6 +15,13 @@
 # draft; the accepted implementation prints 11 scenarios + STATUS (12 lines) with
 # the "dock <name>: <outcome> (<reason>)" spelling. This script checks that
 # accepted contract, not the stale table.
+#
+# T09-C note: a second scenario runner lives in `crates/elite_app/src/dock_test.rs`
+# and is reachable as `elite_app --dock-test`. It prints three blocks tagged
+# `aimed:` / `no-station:` / `hostile:` (3 + 3 + 4 lines) plus the final anchor
+# `STATUS: t09c-dock-ok`, i.e. 11 non-empty output lines in total. The `clean`
+# step below scans for `unsafe`/float words, so those tokens must not appear even
+# inside doc comments of the new modules.
 $ErrorActionPreference = 'Continue'
 $root = 'C:\Users\Darlock\Desktop\Elit NEW\elite-rust'
 Set-Location $root
@@ -95,6 +102,8 @@ Step 'files-present' {
         'crates/elite_app/src/dock_demo.rs',
         'crates/elite_app/src/main.rs',
         'crates/elite_app/src/lib.rs',
+        'crates/elite_app/src/dock_test.rs',
+        'crates/elite_app/tests/dock_integration.rs',
         'docs/STATUS.md'
     )
     $missing = @($expect | Where-Object { -not (Test-Path (Join-Path $root $_)) })
@@ -289,6 +298,72 @@ Step 'dock-demo' {
     $global:LASTEXITCODE = $bad
 }
 
+Step 'dock-test' {
+    # T09-C: three scenario blocks printed by `elite_app --dock-test`, each
+    # tagged with its own scenario name, ending with the T09-C status anchor.
+    $res = Invoke-App @('--dock-test')
+    if ($res.Error) {
+        Write-Host "--dock-test: $($res.Error)" -ForegroundColor Red
+        $global:LASTEXITCODE = 1
+        return
+    }
+    if ($res.Code -ne 0) {
+        Write-Host "--dock-test: exit $($res.Code), expected 0" -ForegroundColor Red
+        if ($res.Err) { Write-Host $res.Err }
+        $global:LASTEXITCODE = 1
+        return
+    }
+    $lines = @(Get-OutputLines $res.Out)
+    if ($lines.Count -ne 11) {
+        Write-Host "--dock-test: $($lines.Count) lines, expected exactly 11 (3 + 3 + 4 + STATUS)" -ForegroundColor Red
+        Write-Host $res.Out
+        $global:LASTEXITCODE = 1
+        return
+    }
+    $bad = 0
+    if ($lines[$($lines.Count - 1)] -cne 'STATUS: t09c-dock-ok') {
+        Write-Host "--dock-test: last line must be 'STATUS: t09c-dock-ok', got [$($lines[$($lines.Count - 1)])]" -ForegroundColor Red
+        $bad = 1
+    }
+    $tagged = @($lines | Where-Object { $_ -cmatch '^(aimed|no-station|hostile):' })
+    if ($tagged.Count -ne 10) {
+        Write-Host "--dock-test: $($tagged.Count) tagged lines, expected exactly 10 (3 + 3 + 4)" -ForegroundColor Red
+        Write-Host $res.Out
+        $bad = 1
+    }
+    $aimed = @($tagged | Where-Object { $_.StartsWith('aimed:') })
+    if ($aimed.Count -ne 3) {
+        Write-Host "--dock-test: aimed block has $($aimed.Count) lines, expected exactly 3" -ForegroundColor Red
+        $bad = 1
+    }
+    elseif ($aimed[2] -cnotmatch 'outcome docked') {
+        Write-Host "--dock-test: aimed block must end with a docked outcome, got [$($aimed[2])]" -ForegroundColor Red
+        $bad = 1
+    }
+    $noStation = @($tagged | Where-Object { $_.StartsWith('no-station:') })
+    if ($noStation.Count -ne 3) {
+        Write-Host "--dock-test: no-station block has $($noStation.Count) lines, expected exactly 3" -ForegroundColor Red
+        $bad = 1
+    }
+    elseif ($noStation[2] -cnotmatch 'DOCKED flag = false') {
+        Write-Host "--dock-test: no-station block must state the flag is unset, got [$($noStation[2])]" -ForegroundColor Red
+        $bad = 1
+    }
+    $hostile = @($tagged | Where-Object { $_.StartsWith('hostile:') })
+    if ($hostile.Count -ne 4) {
+        Write-Host "--dock-test: hostile block has $($hostile.Count) lines, expected exactly 4" -ForegroundColor Red
+        $bad = 1
+    }
+    elseif ($hostile[3] -cnotmatch 'outcome death') {
+        Write-Host "--dock-test: hostile block must end with a death outcome, got [$($hostile[3])]" -ForegroundColor Red
+        $bad = 1
+    }
+    if ($bad -eq 0) {
+        Write-Host '--dock-test: 10 tagged lines (3 aimed + 3 no-station + 4 hostile), status anchor last, exit 0'
+    }
+    $global:LASTEXITCODE = $bad
+}
+
 Step 'dock-help' {
     $res = Invoke-App @('--help')
     if ($res.Error) {
@@ -307,7 +382,12 @@ Step 'dock-help' {
         $global:LASTEXITCODE = 1
         return
     }
-    Write-Host '--help: mentions --dock, exit 0'
+    if ($res.Out -cnotmatch '--dock-test') {
+        Write-Host "--help: usage does not mention --dock-test" -ForegroundColor Red
+        $global:LASTEXITCODE = 1
+        return
+    }
+    Write-Host '--help: mentions --dock and --dock-test, exit 0'
     $global:LASTEXITCODE = 0
 }
 

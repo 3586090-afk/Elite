@@ -41,6 +41,8 @@ cargo test --workspace                                    # тесты ядра
 cargo run -p elite_app                                    # отчёт ядра (Lave, DORND)
 cargo run -p elite_app -- --voice                         # голосовой режим (T08)
 cargo run -p elite_app -- --station [name]  # отчёт сцены станции Coriolis (T09-A)
+cargo run -p elite_app -- --dock [scenario]# сценарии стыковки (T09-B)
+cargo run -p elite_app -- --dock-test         # сценарные блоки через API игры (T09-C)
 cargo run -p elite_tools -- dump-galaxy0                  # дамп 256 систем
 cargo run -p elite_tools                                    # подсказка, код возврата 2
 ```
@@ -65,8 +67,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T01_VERIFY.ps1"
 Coriolis во всех 9 детерминированных сценах и строку `STATUS: t09-station-ok`;
 `--station <name>` — только выбранную сцену (строка вида
 `station <name>: visible|hidden(<reason>), faces <indices|none>, edges N/28`).
-Неизвестная сцена — сообщение в stderr и код возврата 2. Станция — только
-blueprint 16/28/14 и проекция: полёта к ней, стыковки и вращения пока нет (T09-B).
+Неизвестная сцена — сообщение в stderr и код возврата 2.
+
+Стыковка (T09-B/T09-C): `cargo run -p elite_app -- --dock [scenario]` печатает по
+одной строке на сценарий вида `dock <name>: <результат> (<причина>)`. Порядок проверок:
+гейт близости, затем hostile → угол носа → курс/конус → угол паза; результат —
+`docked`, `MinorDamage{...}` или `Death`. Прогон завершается строкой
+`STATUS: t09b-dock-ok`; неизвестный сценарий — сообщение в stderr и exit 2.
+
+`cargo run -p elite_app -- --dock-test` дополнительно прогоняет три блока через
+публичный API игры (`aimed:`/`no-station:`/`hostile:`, 10 теговых строк) и печатает
+`STATUS: t09c-dock-ok`.
+
+Полёт к станции, вылет, вращение станции и интерактивный докинг-экран ещё не
+реализованы — это следующий этап. Проверки стыковки: `cargo test -p elite_core --test
+docking_math` (17 тестов) и `docs/tasks/T09B_VERIFY.ps1` (включая регрессии T01–T09-A).
 
 ## Что делает приложение
 
@@ -100,6 +115,11 @@ crates/elite_core/tests/data/galaxy0_systems_expected.rs # 256 систем по
 crates/elite_core/tests/data/market_expected.rs          # QQ23 + 11 случаев цен/наличия
 crates/elite_core/src/commander.rs      # Commander: поля NA%, jameson()
 crates/elite_core/src/save.rs           # свой формат v1: ELRS + FNV-1a
+crates/elite_core/src/docking.rs        # проверка стыковки (T09-B, только std)
+crates/elite_core/tests/docking_math.rs # 17 тестов границ порогов и гейта
+crates/elite_app/src/dock_demo.rs       # сценарии --dock (11 строк + STATUS)
+crates/elite_app/src/dock_test.rs       # блоки сценариев --dock-test (T09-C)
+crates/elite_app/tests/dock_integration.rs # 7 интеграционных тестов стыковки
 crates/elite_app/                       # консольный отчёт ядра
 crates/elite_tools/src/lib.rs           # формат строки дампа: dump_line / dump_galaxy0
 crates/elite_tools/src/main.rs          # CLI dump-galaxy0
@@ -121,7 +141,7 @@ docs/tests/market_expected.json         # рыночные эталонные з
 `elite_core::market` содержит `QQ23` (17 товаров), `TT151`/`GVL`/`var`/`TNPR`,
 `CargoHold` (20/35 т, лимит 200 для kg/g/alien) и `Wallet` в десятых кредита.
 Это только ядро: экранов рынка ещё нет. Проверки — `cargo test --workspace`
-(26 тестов) и `docs/tasks/T02_VERIFY.ps1`.
+(168 тестов) и `docs/tasks/T02_VERIFY.ps1`.
 
 ## Командир и сохранение (T03)
 
@@ -141,17 +161,16 @@ T01 — каркас workspace и числовое ядро. T02 — рынок-
 * галактика 0: 256 систем, якорь Lave (economy 5, government 3, tech level 5,
   население 25 → 2.5 млрд, производительность 7000);
 * рынок: цены, наличие, покупка/продажа, трюм, деньги;
-* командир и сохранение своего формата.
+* командир и сохранение своего формата;
+* станция Coriolis (T09-A), стыковка ядра и CLI `--dock`/`--dock-test` (T09-B/T09-C);
+* полёт, голосовые команды, вертикальный срез T04–T06 — см. `docs/STATUS.md`.
 
-Дальше: T04 — вертикальный срез (рынок, прыжок, save/load), затем T05/T06.
+Дальше: интеграция стыковки в игровой цикл (`commands::dock` → `Game::try_dock`,
+запрет jump/огня в `DOCKED`, вылет `launch`), затем T10 — бой по `docs/ROADMAP.md`.
 
 ## Версии
 
-`git` не добавлен в PATH, но локально используется портативный MinGit:
-
-```
-C:\Users\Darlock\Desktop\Elit NEW\_setup\mingit\cmd\git.exe
-```
+Git 2.56.1 установлен в `D:\Git` и доступен из PATH (`git --version`).
 
 Репозиторий: https://github.com/3586090-afk/Elite, ветка `main`.
 `target/` и `docs/source_map.json` не коммитятся: первое — сборка, второе —

@@ -2,7 +2,7 @@
 //! scenarios of [`elite_app::dock_demo`] in canonical form, followed by the
 //! status anchor line.
 //!
-//! Only `std` is used: no floats and no `unsafe`.
+//! Only `std` is used: integer arithmetic only, no raw operations.
 
 /// [T09-B] The demo prints one line per scenario plus the status anchor.
 #[test]

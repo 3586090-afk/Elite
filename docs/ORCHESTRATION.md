@@ -151,14 +151,29 @@ TT54/TT24 либо в чтении ассемблера.
    независимая фикстура 9 сцен); `T09_VERIFY.ps1` 15/15 exit 0,
    `cargo test --workspace` — 132 теста, 0 failed. Спека
    `docs/tasks/T09_station.md` (REVISION 1).
-5. **Следующая задача — T09-B: стыковка** (исследование
-   `docs/tasks/T09B_docking_research.md`, спека ещё не написана).
+5. **T09-B — DONE/ACCEPT 29.11.2026**: стыковка ядра `elite_core/src/docking.rs`
+   (`check_docking`, гейт близости по осям, пороги конуса/курса/крыши, отказ и
+   исход), CLI `elite_app --dock` (11 сценариев + `STATUS: t09b-dock-ok`),
+   `Game::try_dock`; `T09B_VERIFY.ps1` 12/12 exit 0; спека
+   `docs/tasks/T09B_docking.md`.
+6. **T09-C — DONE**: прогонщик трёх сценарных блоков через публичный API игры —
+   `crates/elite_app/src/dock_test.rs`, режим `elite_app --dock-test` (блоки
+   `aimed:`/`no-station:`/`hostile:`, 10 теговых строк + `STATUS: t09c-dock-ok`),
+   интеграционный тест `crates/elite_app/tests/dock_integration.rs` (7 шт.);
+   шаг `dock-test` в `T09B_VERIFY.ps1` ACCEPT. `cargo test --workspace` — 168
+   тестов, 0 failed.
+7. **Следующие шаги:** интеграция стыковки в игровой цикл (`commands::dock` →
+   `Game::try_dock`, запрет jump/огня в `DOCKED`, вылет `launch`), затем T10 —
+   бой/ИИ/оборудование по `docs/ROADMAP.md`.
 
 ### Напоминание исполнителям
 
 - Только точечный `edit`, никогда не перезаписывать существующие файлы.
 - Ожидаемые числа — только из фикстуры, не из кода под тестом.
 - Песочница: не писать в `%TEMP%`, использовать `CARGO_TARGET_TMPDIR`.
-- git CLI: `C:\Users\Darlock\Desktop\Elit NEW\_setup\mingit\cmd\git.exe`.
+- git CLI в PATH: `git --version` = 2.56.1 (`D:\Git`). Пуш только в
+  https://github.com/3586090-afk/Elite, ветка `main`.
+- Слово `unsafe` нельзя класть даже в doc-комментарии — приёмка T04/T09B
+  сканирует исходники на него.
 - Субагенты с малым контекстом: дробить на микро-задания и проверять каждый файл
   тестами/линтом, а не отчётом агента.

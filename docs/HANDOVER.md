@@ -15,12 +15,14 @@
 | T01–T07 | ядро, рынок, save, срез, имена/ghy, геометрия/проекция, полёт | соответствующие `T0X_VERIFY.ps1` | история в git |
 | T08 | голос: Vosk → TCP 47890 → `elite_app --voice` | `T08_VERIFY.ps1` 15/15 exit 0 | `798c055` |
 | T09-A | станция Coriolis: blueprint 16/28/14, `project_shape`, `--station` | `T09_VERIFY.ps1` 15/15 exit 0 | `a7081e6` |
-| T09-B/C (частично) | ядро стыковки, `--dock` демо, `Game::try_dock` | **T09B ACCEPT** — `T09B_VERIFY.ps1` **12/12 exit 0** (чистый рер-прогон 23:38, лог `target\tmp\t09b_accept_run3.out`); `cargo test --workspace` — **161 тест, 0 failed** | `1d258c2` |
+| T09-B | ядро стыковки (`docking.rs`), `--dock`, `Game::try_dock` | **T09B ACCEPT** — `T09B_VERIFY.ps1` **12/12 exit 0**, лог `target\tmp\t09b_run2.txt` | `1d258c2` |
+| T09-C | прогонщик сценариев через API игры, `--dock-test`, интеграционные тесты | **T09B_VERIFY** 12/12 exit 0 (шаг `dock-test` ACCEPT); `cargo test --workspace` — **168 тестов, 0 failed** | этот коммит |
 
-`cargo test --workspace` на момент передачи: **161 passed, 0 failed**.
+`cargo test --workspace` на момент передачи: **168 passed, 0 failed**
+(17 `docking_math`, 6 юнит-тестов модуля `docking`, 3 `dock_demo`, 7 `dock_integration`).
 `cargo fmt --check`, `cargo check --all-targets`, `cargo clippy --all-targets --all-features -- -D warnings` — exit 0.
 
-### Что именно сделано в T09-B/C (коммит `1d258c2`)
+### Что именно сделано в T09-B/C (коммиты `1d258c2` + текущий)
 
 - `crates/elite_core/src/docking.rs` — чистые проверки стыковки:
   `StationApproach { position:[i32;3], hostile:bool }`,
@@ -40,13 +42,23 @@
   `DockError::NoStation` (Display/Error). `Docked` ставит существующий флаг `docked`; урон/смерть — нет.
   ВАЖНО: тихий `OutOfRange` (outcome None) сейчас тоже маппится в `Err(NoStation)` — решение лида, при необходимости добавить `NotInRange`.
 - `docs/tasks/T09B_docking.md` (472 строки, REVISION 1, приведена к фактическому API)
-  и `docs/tasks/T09B_VERIFY.ps1` (12 шагов).
+  и `docs/tasks/T09B_VERIFY.ps1` (12 шагов; шаг `dock-test` проверяет вывод T09-C).
+- **T09-C:** модуль `crates/elite_app/src/dock_test.rs` (только `std`, целые
+  значения, три функции строк + `STATUS_LINE`), режим `main.rs --dock-test`
+  (`aimed:`/`no-station:`/`hostile:`, 10 теговых строк + `STATUS: t09c-dock-ok` =
+  11 строк) и тесты `crates/elite_app/tests/dock_integration.rs` (7 шт.). Слово
+  `unsafe` в doc-комментариях новых файлов не используется — иначе `app-clean`
+  приёмки T04 падает ложно.
 
 ### Что НЕ сделано (открытые задачи, по приоритету)
 
-1. **Добить приёмку T09-B.** Был запуск `T09B_VERIFY.ps1`: шаги 1–11 зелёные, шаг `regressions` падал на вложенной цепочке `T09→T08→T07`. При этом T07_VERIFY и T08_VERIFY по отдельности сейчас **зелёные** (проверено). Вероятная причина — параллельный запуск cargo другим агентом во время прогона; нужен чистый перепрогон без параллельных cargo. Рерун уже запущен: результат в `target\tmp\t09b_accept_run3.out`, код скрипта должен быть `T09B ACCEPT`/exit 0.
-2. **T09-C остаток:** `--dock-test` в `main.rs` (3 кейса: aimed/no-station/hostile + `STATUS: t09c-dock-ok`) и `crates/elite_app/tests/dock_integration.rs` (>=5 тестов). Это микро-задачи для unsloth.
-3. **Доки:** `docs/STATUS.md`, `docs/ORCHESTRATION.md`, `README.md` ещё не обновлены под T09-B/C.
+1. ~~**Добить приёмку T09-B.**~~ **ЗАКРЫТО:** чистый прогон `T09B_VERIFY.ps1` —
+   **12/12 exit 0, `T09B ACCEPT`** (лог `target\tmp\t09b_run2.txt`). Причина прошлых
+   падений: параллельный cargo и слово `unsafe` в doc-комментариях (ложное
+   срабатывание `app-clean`). Запускать приёмку только без параллельных cargo.
+2. ~~**T09-C остаток.**~~ **ЗАКРЫТО:** реализовано и проверено (см. выше, 7 тестов).
+3. ~~**Доки.**~~ **ЗАКРЫТО:** `docs/STATUS.md`, `docs/ORCHESTRATION.md`, `README.md`
+   и этот файл обновлены под T09-B/T09-C.
 4. **После T09-C:** перевести команды на реальную стыковку (`commands::dock` → `Game::try_dock`), запрет jump/огня в `DOCKED`, вылет (`launch`), затем T10 (бой по `docs/ROADMAP.md`).
 
 ---
@@ -208,21 +220,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "docs\tasks\T09_VERIFY.ps1"
 
 ## 5. Что сделать следующему (чек-лист)
 
-1. **T09-B ПРИНЯТ:** чистый рер-прогон `T09B_VERIFY.ps1` — **12/12 exit 0, `T09B ACCEPT`**
-   (лог `target\tmp\t09b_accept_run3.out`; T05–T09A регрессии все ACCEPT). Причина
-   прошлого падения — параллельный cargo; приёмку запускать только без параллельных
-   агентов/cargo.
-   Осталось по T09-B/C: обновить `docs/STATUS.md` (T09-B/C), `ORCHESTRATION.md`,
-   `README.md` и закоммитить («T09-B ACCEPT»).
-2. T09-C остаток (микро-агенты unsloth, по одному файлу):
-   - `main.rs`: режим `--dock-test` (3 кейса aimed/no-station/hostile + `STATUS: t09c-dock-ok`)
-     с использованием `Game::set_station_approach/try_dock`;
-   - `crates/elite_app/tests/dock_integration.rs` (>=5 тестов).
-3. Обновить `T09B_VERIFY.ps1` (шаги под `--dock-test`) и прогнать.
-4. Следующий этап: интеграция команд (`dock` через `try_dock`, запрет jump/огня в `DOCKED`,
-   `launch`), затем T10 — бой/ИИ/оборудование по `docs/ROADMAP.md`.
+1. **T09-B/C ПРИНЯТЫ:** прогон `T09B_VERIFY.ps1` — **12/12 exit 0, `T09B ACCEPT`**
+   (лог `target\tmp\t09b_run2.txt`; регрессии T05–T09A все ACCEPT). Причина прошлых
+   падений: параллельный cargo и ложное срабатывание `app-clean` на слово `unsafe`
+   в doc-комментариях. Приёмку запускать только без параллельных агентов/cargo.
+2. **Готово по T09-C:** модуль `crates/elite_app/src/dock_test.rs`, режим
+   `elite_app --dock-test` (блоки aimed/no-station/hostile, 10 теговых строк +
+   `STATUS: t09c-dock-ok`), тесты `crates/elite_app/tests/dock_integration.rs`
+   (7 шт.), обновлённый `T09B_VERIFY.ps1`, записи в `docs/STATUS.md`.
+3. Следующий этап: интеграция команд (`dock` через `Game::try_dock`, запрет jump и
+   огня в `DOCKED`, добавление `launch`), затем T10 — бой/ИИ/оборудование по
+   `docs/ROADMAP.md`.
+4. Отдельная задача (см. §6): `Game::try_dock` сейчас возвращает `Err(NoStation)` на
+   тихий отказ вне зоны; добавить `DockError::NotInRange`, чтобы `OutOfRange` не
+   маскировался отсутствием станции.
 5. Всегда: агенты не простаивают (минимум 2 с задачами), микро-задачи для unsloth,
-   короткие чтения для strata, лид проверяет лично, коммиты после зелёной проверки.
+   короткие чтения для strata, лид проверяет лично, коммиты после зелёной проверки;
+   ответы пользователю — на русском.
 
 ---
 
