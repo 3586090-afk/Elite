@@ -5,14 +5,20 @@
 ## Среда (новая машина)
 
 - 2026-12-13: проект перенесён на новую машину
-  (`E:\Users\Darlock\Desktop\Elit NEW\elite-rust`). тулчейн восстановлен:
+  (`E:\Users\Darlock\Desktop\Elit NEW\elite-rust`). Тулчейн восстановлен:
   MinGit 2.56.1 (`_setup\mingit`), rustup stable (rustc/cargo 1.99.1,
-  `E:\Users\Darlock\.rustup`), линкер winlibs GCC 16.2
-  (`E:\Users\Darlock\tools\mingw64`), цель сборки
-  `x86_64-pc-windows-gnu` (`CARGO_BUILD_TARGET`). MSVC на машине отсутствует.
-- Регрессия перевыполнена на новой машине: `cargo fmt --check`,
-  `cargo clippy --all-targets --all-features -- -D warnings`,
-  `cargo test --workspace` — **168 тестов, 0 failed** (exit 0).
+  `E:\Users\Darlock\.rustup`), MSVC — Visual Studio 2022 Community
+  (`E:\Program Files\Microsoft Visual Studio\2022\Community`) + Windows SDK
+  10.0.26100.0 (полная версия; 10.0.28000.0 неполная). Запасной тулчейн —
+  winlibs GCC 16.2 (`E:\Users\Darlock\tools\mingw64`). Цель сборки по
+  умолчанию — `x86_64-pc-windows-msvc` (`CARGO_BUILD_TARGET` снят).
+- Регрессия перевыполнена на новой машине на обоих тулчейнах (GNU и MSVC):
+  `cargo fmt --check`, `cargo clippy --all-targets --all-features
+  -- -D warnings`, `cargo test --workspace` — **168 тестов, 0 failed**
+  (exit 0).
+- Устаревшие артефакты со старой машины в `target\debug` (зашитые пути
+  `C:\Users\Darlock\...`) удалены — они давали ложное падение теста
+  `scene_flag_prints_the_front_report`; пересобрано с нуля.
 - План релиза: `docs/RELEASE_PLAN.md`; `docs/ROADMAP.md` приведён в
   соответствие фактическому состоянию (T01–T09-C ACCEPT).
 
