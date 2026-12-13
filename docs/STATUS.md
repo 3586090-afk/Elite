@@ -1,6 +1,20 @@
 # STATUS
 
-Обновлено: 2026-11-29.
+Обновлено: 2026-12-13.
+
+## Среда (новая машина)
+
+- 2026-12-13: проект перенесён на новую машину
+  (`E:\Users\Darlock\Desktop\Elit NEW\elite-rust`). тулчейн восстановлен:
+  MinGit 2.56.1 (`_setup\mingit`), rustup stable (rustc/cargo 1.99.1,
+  `E:\Users\Darlock\.rustup`), линкер winlibs GCC 16.2
+  (`E:\Users\Darlock\tools\mingw64`), цель сборки
+  `x86_64-pc-windows-gnu` (`CARGO_BUILD_TARGET`). MSVC на машине отсутствует.
+- Регрессия перевыполнена на новой машине: `cargo fmt --check`,
+  `cargo clippy --all-targets --all-features -- -D warnings`,
+  `cargo test --workspace` — **168 тестов, 0 failed** (exit 0).
+- План релиза: `docs/RELEASE_PLAN.md`; `docs/ROADMAP.md` приведён в
+  соответствие фактическому состоянию (T01–T09-C ACCEPT).
 
 ## Работает и проверено
 
