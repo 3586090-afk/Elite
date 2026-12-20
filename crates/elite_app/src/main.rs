@@ -48,6 +48,7 @@ fn main() -> ExitCode {
         Some("--dock" | "dock") => run_dock_mode(),
         Some("--dock-test" | "dock-test") => run_dock_test_mode(),
         Some("--voice" | "voice") => run_voice(),
+        Some("--wire" | "wire") => run_wire(),
         Some("--sound" | "sound") => run_sound_mode(args.get(1).map(String::as_str)),
         Some(other) => {
             eprintln!("Неизвестный аргумент: {other}");
@@ -298,6 +299,73 @@ fn run_voice() -> ExitCode {
         }
     }
 
+    ExitCode::SUCCESS
+}
+
+
+/// `--wire`: TCP-сервер для Godot-клиента (127.0.0.1:47891).
+/// Протокол построчный: команды через `parse`/`execute`, плюс
+/// `state` (одна строка состояния) и `flight <roll> <pitch> <accel>`
+/// (тик полёта, ориентация/DELTA синхронизируются в `Game`).
+fn run_wire() -> ExitCode {
+    use std::io::{BufRead, Write};
+    use std::net::TcpListener;
+    let listener = match TcpListener::bind("127.0.0.1:47891") {
+        Ok(l) => l,
+        Err(e) => { eprintln!("wire: bind failed: {e}"); return ExitCode::FAILURE; }
+    };
+    println!("wire: listening on 127.0.0.1:47891");
+    let mut game = Game::new();
+    game.set_station_approach(Some(elite_core::docking::StationApproach { position: [60, 30, 320], hostile: false }));
+    let mut flight = elite_core::flight::FlightState::new_front();
+    for stream in listener.incoming() {
+        let Ok(mut stream) = stream else { continue };
+        let mut reader = std::io::BufReader::new(stream.try_clone().unwrap());
+        let mut line = String::new();
+        loop {
+            line.clear();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {}
+            }
+            let words: Vec<&str> = line.split_whitespace().collect();
+            let reply = if words.first() == Some(&"state") {
+                let c = game.combat();
+                let stn = game.station_approach().map(|a| a.position).unwrap_or([0, 0, 0]);
+                let enemy = game.enemy().map(|e| e.position).unwrap_or([0, 0, 0]);
+                format!("STATE energy={} shield={} hull={} fuel={} speed={} docked={} system={} cash={} missiles={} station={},{},{} enemy={},{},{} nose={},{},{} pos={},{},{}",
+                    c.energy, c.shield, c.hull, game.commander().fuel, flight.speed,
+                    game.docked() as u8, game.current_system_number(), game.commander().cash_tenths, game.commander().missiles,
+                    stn[0], stn[1], stn[2], enemy[0], enemy[1], enemy[2],
+                    flight.orientation.nose[0], flight.orientation.nose[1], flight.orientation.nose[2],
+                    flight.position[0], flight.position[1], flight.position[2])
+            } else if words.first() == Some(&"flight") && words.len() == 4 {
+                let (r, p, a) = (words[1].parse::<i32>().unwrap_or(0), words[2].parse::<i32>().unwrap_or(0), words[3].parse::<i32>().unwrap_or(0));
+                flight.tick(r, p, a);
+                game.set_orientation(flight.orientation);
+                game.set_dock_delta(flight.speed);
+                if flight.speed > 0 && !game.docked() {
+                    if let Some(ap) = game.station_approach().copied() {
+                        let nose = flight.orientation.nose;
+                        if nose[2] < -20000 {
+                            let z = (ap.position[2] - i32::from(flight.speed)).clamp(20, 400);
+                            let x = (ap.position[0] + nose[0] / 4096).clamp(-120, 120);
+                            let y = (ap.position[1] + nose[1] / 4096).clamp(-120, 120);
+                            game.set_station_approach(Some(elite_core::docking::StationApproach { position: [x, y, z], hostile: ap.hostile }));
+                        }
+                    }
+                }
+                "OK".to_string()
+            } else {
+                match parse(line.trim()) {
+                    Ok(cmd) => execute(&mut game, &cmd).text,
+                    Err(e) => e.to_string(),
+                }
+            };
+            if writeln!(stream, "{reply}").is_err() { break; }
+            let _ = stream.flush();
+        }
+    }
     ExitCode::SUCCESS
 }
 
