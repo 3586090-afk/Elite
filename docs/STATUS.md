@@ -347,3 +347,10 @@ lib; CLI `elite_app --dock [scenario]` — 11 сценарных строк ви
 - Спавн врага на `DORND` при прыжке, `Game::tick_combat` (ИИ, движение, перезарядка), команда `tick`.
 - Оборудование: `EQUIPMENT_PRICE_TENTHS`, `Game::buy_equipment`, команда `equip <бит>`; голосовая фраза `tick`.
 - `cargo test --workspace` — 180 passed; fmt/clippy — exit 0.
+
+
+## T11 + релиз v1.0.0 (локально проверено)
+
+- Приборы: `Game::instruments_text`, команда `instruments`. Звук: `elite_app::sound` — собственные WAV-заменители, `--sound <event>`.
+- Версия workspace `1.0.0`, CI, `CHANGELOG.md`, `docs/tasks/T11_VERIFY.ps1`.
+- `cargo build --release` — exit 0; смоук `--sound laser` / `--dock-test` — exit 0.
