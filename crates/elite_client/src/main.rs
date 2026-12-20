@@ -75,6 +75,7 @@ const WM_DESTROY: u32 = 0x0002;
 const WM_PAINT: u32 = 0x000F;
 const WM_COMMAND: u32 = 0x0111;
 const WM_KEYDOWN: u32 = 0x0100;
+const WM_KEYUP: u32 = 0x0101;
 const WM_TIMER: u32 = 0x0113;
 const WM_SIZE: u32 = 0x0005;
 const WM_GETMINMAXINFO: u32 = 0x0023;
@@ -160,6 +161,7 @@ struct State {
     trade_item: usize,
     jump_idx: usize,
     equip_idx: usize,
+    keys: [bool; 6], // up, down, left, right, w, s
 }
 fn state() -> &'static Mutex<State> {
     static S: OnceLock<Mutex<State>> = OnceLock::new();
@@ -192,6 +194,7 @@ fn state() -> &'static Mutex<State> {
             trade_item: 0,
             jump_idx: 0,
             equip_idx: 0,
+            keys: [false; 6],
             last: if lang == Lang::Ru {
                 "Клиент готов. Кнопки или стрелки/Space.".to_string()
             } else {
@@ -343,7 +346,7 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
             create_buttons(hwnd, inst);
             create_flight_buttons(hwnd, inst);
             unsafe {
-                SetTimer(hwnd, 1, 120, 0);
+                SetTimer(hwnd, 1, 50, 0);
             }
             0
         }
@@ -363,12 +366,12 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
             if (200..=211).contains(&id) {
                 let mut s = state().lock().unwrap();
                 match id {
-                    200 => s.flight.tick(0, 48, 0),
+                    200 => s.flight.tick(0, 48, 0), // one beta step
                     201 => s.flight.tick(0, -48, 0),
-                    202 => s.flight.tick(-40, 0, 0),
-                    203 => s.flight.tick(40, 0, 0),
-                    204 => s.flight.tick(0, 0, 20),
-                    205 => s.flight.tick(0, 0, -20),
+                    202 => s.flight.tick(-8, 0, 0),
+                    203 => s.flight.tick(8, 0, 0),
+                    204 => s.flight.tick(0, 0, 1),
+                    205 => s.flight.tick(0, 0, -1),
                     206 => {
                         s.flight.speed = 0;
                     }
@@ -412,7 +415,7 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
                 sync_flight(&mut s);
                 drop(s);
                 unsafe {
-                    InvalidateRect(hwnd, std::ptr::null(), 1);
+                    InvalidateRect(hwnd, std::ptr::null(), 0);
                 }
                 return 0;
             }
@@ -495,73 +498,90 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
                 }
             }
             unsafe {
-                InvalidateRect(hwnd, std::ptr::null(), 1);
+                InvalidateRect(hwnd, std::ptr::null(), 0);
             }
             0
         }
         WM_KEYDOWN => {
             let mut s = state().lock().unwrap();
             match wp as u32 {
-                VK_LEFT => s.flight.tick(-40, 0, 0),
-                VK_RIGHT => s.flight.tick(40, 0, 0),
-                VK_UP => s.flight.tick(0, 48, 0),
-                VK_DOWN => s.flight.tick(0, -48, 0),
+                VK_UP => s.keys[0] = true,
+                VK_DOWN => s.keys[1] = true,
+                VK_LEFT => s.keys[2] = true,
+                VK_RIGHT => s.keys[3] = true,
+                0x57 => s.keys[4] = true,
+                0x53 => s.keys[5] = true,
                 VK_SPACE => {
                     drop(s);
                     do_command("fire");
-                    unsafe {
-                        InvalidateRect(hwnd, std::ptr::null(), 1);
-                    }
-                    return 0;
                 }
-                0x57 => s.flight.tick(0, 0, 20),
-                0x53 => s.flight.tick(0, 0, -20),
                 0x44 => {
                     drop(s);
                     do_command("dock");
-                    unsafe {
-                        InvalidateRect(hwnd, std::ptr::null(), 1);
-                    }
-                    return 0;
                 }
                 0x4C => {
                     drop(s);
                     do_command("launch");
-                    unsafe {
-                        InvalidateRect(hwnd, std::ptr::null(), 1);
-                    }
-                    return 0;
                 }
                 0x54 => {
                     drop(s);
                     do_command("tick");
-                    unsafe {
-                        InvalidateRect(hwnd, std::ptr::null(), 1);
-                    }
-                    return 0;
                 }
                 VK_ESCAPE => unsafe {
                     PostQuitMessage(0);
                 },
                 _ => {}
             }
-            sync_flight(&mut s);
-            unsafe {
-                InvalidateRect(hwnd, std::ptr::null(), 1);
+            0
+        }
+        WM_KEYUP => {
+            let mut s = state().lock().unwrap();
+            match wp as u32 {
+                VK_UP => s.keys[0] = false,
+                VK_DOWN => s.keys[1] = false,
+                VK_LEFT => s.keys[2] = false,
+                VK_RIGHT => s.keys[3] = false,
+                0x57 => s.keys[4] = false,
+                0x53 => s.keys[5] = false,
+                _ => {}
             }
             0
         }
         WM_TIMER => {
             let mut s = state().lock().unwrap();
-            if s.flight.speed > 0 && !s.game.docked() {
+            let roll = i32::from(s.keys[3]) * 8 - i32::from(s.keys[2]) * 8;
+            let pitch = i32::from(s.keys[0]) * 48 - i32::from(s.keys[1]) * 48;
+            let accel = i32::from(s.keys[4]) - i32::from(s.keys[5]);
+            if roll != 0 || pitch != 0 || accel != 0 {
+                s.flight.tick(roll, pitch, accel);
+                sync_flight(&mut s);
+            } else if s.flight.speed > 0 && !s.game.docked() {
                 s.flight.advance();
-                drop(s);
+            }
+            if s.flight.speed > 0 && !s.game.docked() {
+                if let Some(a) = s.game.station_approach().copied() {
+                    let nose = s.flight.orientation.nose;
+                    if nose[2] < -20000 {
+                        let z = (a.position[2] - i32::from(s.flight.speed)).clamp(20, 400);
+                        let x = (a.position[0] + nose[0] / 4096).clamp(-120, 120);
+                        let y = (a.position[1] + nose[1] / 4096).clamp(-120, 120);
+                        s.game
+                            .set_station_approach(Some(elite_core::docking::StationApproach {
+                                position: [x, y, z],
+                                hostile: a.hostile,
+                            }));
+                    }
+                }
+            }
+            let active = roll != 0 || pitch != 0 || accel != 0 || s.flight.speed > 0;
+            drop(s);
+            if active {
                 unsafe {
-                    InvalidateRect(hwnd, std::ptr::null(), 1);
+                    InvalidateRect(hwnd, std::ptr::null(), 0);
                 }
             }
             0
-        } // no forced redraw: avoids flicker; redraw only on input/resize
+        }
         WM_PAINT => {
             paint(hwnd);
             0
@@ -626,121 +646,228 @@ fn paint(hwnd: Hwnd) {
                 LineTo(hdc, x * rc.right / VIEW_W + 1, y * rc.bottom / VIEW_H + 1);
             }
         }
-        let scene = elite_core::ships::SCENE_NAMES[state().lock().unwrap().scene];
-        if let Some(wf) = elite_app::render_scene(scene) {
-            let sx = rc.right / 256;
-            let sy = rc.bottom / 192;
-            let ox = (rc.right - 256 * sx) / 2;
-            let oy = (rc.bottom - 192 * sy) / 2;
-            for line in &wf.lines {
-                MoveToEx(
-                    hdc,
-                    ox + line.x1 * sx,
-                    oy + line.y1 * sy,
-                    std::ptr::null_mut(),
-                );
-                LineTo(hdc, ox + line.x2 * sx, oy + line.y2 * sy);
+        // Station wireframe projected from the live approach state.
+        let stn_pos = state()
+            .lock()
+            .unwrap()
+            .game
+            .station_approach()
+            .map(|a| a.position);
+        if let Some([sx, sy, sz]) = stn_pos {
+            let pose = elite_core::ships::ShipPose {
+                centre: [sx * 8, sy * 8, sz * 4],
+                orientation: elite_core::ships::IDENTITY,
+            };
+            let proj = elite_core::ships::project_shape(&elite_core::station::coriolis(), &pose);
+            let sx_s = rc.right / 256;
+            let sy_s = rc.bottom / 192;
+            let ox = (rc.right - 256 * sx_s) / 2;
+            let oy = (rc.bottom - 192 * sy_s) / 2;
+            for (_, (x1, y1), (x2, y2)) in &proj.edges {
+                MoveToEx(hdc, ox + x1 * sx_s, oy + y1 * sy_s, std::ptr::null_mut());
+                LineTo(hdc, ox + x2 * sx_s, oy + y2 * sy_s);
             }
         }
-        // Cockpit panel: instrument bars + flight/station readouts.
+        // --- Crosshair (sights) + pitch/roll ladder, original Elite style ---
+        let cx = rc.right / 2;
+        let cy = rc.bottom / 2 - 115;
+        MoveToEx(hdc, cx - 24, cy, std::ptr::null_mut());
+        LineTo(hdc, cx - 8, cy);
+        MoveToEx(hdc, cx + 8, cy, std::ptr::null_mut());
+        LineTo(hdc, cx + 24, cy);
+        MoveToEx(hdc, cx, cy - 24, std::ptr::null_mut());
+        LineTo(hdc, cx, cy - 8);
+        MoveToEx(hdc, cx, cy + 8, std::ptr::null_mut());
+        LineTo(hdc, cx, cy + 24);
+        for (i, off) in [-60, -30, 30, 60].iter().enumerate() {
+            let w = 16 + i as i32 * 6;
+            MoveToEx(hdc, cx - w, cy + off, std::ptr::null_mut());
+            LineTo(hdc, cx + w, cy + off);
+        }
+        // --- Consoles: left (flight/combat), centre 3D scanner, right (SP/RL/DC + compass) ---
+        let top = rc.bottom - 230;
         let panel = Rect {
             left: 0,
-            top: rc.bottom - 230,
+            top,
             right: rc.right - PANEL_W,
             bottom: rc.bottom,
         };
         FillRect(hdc, &panel, black);
-        // panel border
-        MoveToEx(hdc, 0, panel.top, std::ptr::null_mut());
-        LineTo(hdc, panel.right, panel.top);
-        MoveToEx(hdc, panel.right - 1, panel.top, std::ptr::null_mut());
-        LineTo(hdc, panel.right - 1, panel.bottom);
+        MoveToEx(hdc, 0, top, std::ptr::null_mut());
+        LineTo(hdc, panel.right, top);
         SetTextColor(hdc, 0x00FF00);
         SetBkColor(hdc, 0x000000);
         let s = state().lock().unwrap();
         let green = CreateSolidBrush(0x00FF00);
-        let draw_text = |hdc: Hdc, x: i32, y: i32, txt: &str| {
-            let w = wide(txt);
+        let txt = |hdc: Hdc, x: i32, y: i32, t: &str| {
+            let w = wide(t);
             TextOutW(hdc, x, y, w.as_ptr(), (w.len() - 1) as i32);
         };
-        let bar = |hdc: Hdc, x: i32, y: i32, label: &str, value: i32, max: i32| {
-            draw_text(hdc, x, y, label);
-            let bw = 260;
-            MoveToEx(hdc, x + 130, y + 3, std::ptr::null_mut());
-            LineTo(hdc, x + 130 + bw, y + 3);
-            LineTo(hdc, x + 130 + bw, y + 13);
-            LineTo(hdc, x + 130, y + 13);
-            LineTo(hdc, x + 130, y + 3);
+        let vbar = |hdc: Hdc, x: i32, y: i32, label: &str, value: i32, max: i32| {
+            txt(hdc, x, y, label);
+            let bh = 70;
+            MoveToEx(hdc, x + 8, y + 14, std::ptr::null_mut());
+            LineTo(hdc, x + 8 + 14, y + 14);
+            LineTo(hdc, x + 8 + 14, y + 14 + bh);
+            LineTo(hdc, x + 8, y + 14 + bh);
+            LineTo(hdc, x + 8, y + 14);
             if max > 0 && value > 0 {
+                let fh = bh * value / max;
                 let fill = Rect {
-                    left: x + 131,
-                    top: y + 4,
-                    right: x + 131 + bw * value / max,
-                    bottom: y + 12,
+                    left: x + 9,
+                    top: y + 14 + bh - fh,
+                    right: x + 21,
+                    bottom: y + 14 + bh,
                 };
                 FillRect(hdc, &fill, green);
             }
-            draw_text(hdc, x + 400, y, &format!("{value}/{max}"));
         };
         let c = s.game.combat();
-        let mut by = panel.top + 8;
-        draw_text(hdc, 10, by, "COCKPIT");
-        by += 20;
-        bar(hdc, 10, by, "ENERGY", i32::from(c.energy), 255);
-        by += 20;
-        bar(hdc, 10, by, "SHIELD", i32::from(c.shield), 255);
-        by += 20;
-        bar(hdc, 10, by, "HULL", i32::from(c.hull), 255);
-        by += 20;
-        bar(hdc, 10, by, "SPEED", i32::from(s.flight.speed), 32);
-        by += 20;
-        bar(hdc, 10, by, "FUEL", i32::from(s.game.commander().fuel), 70);
-        by += 20;
-        let stn = s.game.station_approach().map(|a| a.position);
-        let [sx, sy, sz] = stn.unwrap_or([0, 0, 0]);
-        let texts = [
-            format!(
-                "missiles {}  ECM {}  {}",
-                s.game.commander().missiles,
-                c.ecm_ticks,
+        // LEFT: FU, CT, AL, shields FS/AS, missiles, LT, energy banks 1-4
+        let lx = 12;
+        vbar(
+            hdc,
+            lx,
+            top + 10,
+            "FU",
+            i32::from(s.game.commander().fuel),
+            70,
+        );
+        vbar(hdc, lx + 60, top + 10, "CT", 20, 100);
+        vbar(
+            hdc,
+            lx + 120,
+            top + 10,
+            "AL",
+            900 - i32::from(s.flight.speed) * 10,
+            1000,
+        );
+        vbar(hdc, lx + 180, top + 10, "FS", i32::from(c.shield), 255);
+        vbar(hdc, lx + 240, top + 10, "AS", i32::from(c.shield), 255);
+        vbar(hdc, lx + 300, top + 10, "LT", 0, 100);
+        txt(
+            hdc,
+            lx,
+            top + 105,
+            &format!("MISSILES {}", s.game.commander().missiles),
+        );
+        for i in 0..4i32 {
+            let bank = (i32::from(c.energy) - 63 * (3 - i)).clamp(0, 63);
+            vbar(hdc, lx + i * 60, top + 130, &format!("{i}"), bank, 63);
+        }
+        // CENTRE: 3D flight-grid scanner (top-down: station dot, enemy dot)
+        let scx = panel.right / 2 - 100;
+        let scy = top + 20;
+        MoveToEx(hdc, scx - 90, scy + 90, std::ptr::null_mut());
+        LineTo(hdc, scx + 90, scy + 90);
+        LineTo(hdc, scx + 90, scy - 90);
+        LineTo(hdc, scx - 90, scy - 90);
+        LineTo(hdc, scx - 90, scy + 90);
+        MoveToEx(hdc, scx - 45, scy + 45, std::ptr::null_mut());
+        LineTo(hdc, scx + 45, scy + 45);
+        LineTo(hdc, scx + 45, scy - 45);
+        LineTo(hdc, scx - 45, scy - 45);
+        LineTo(hdc, scx - 45, scy + 45);
+        MoveToEx(hdc, scx, scy - 90, std::ptr::null_mut());
+        LineTo(hdc, scx, scy + 90);
+        MoveToEx(hdc, scx - 90, scy, std::ptr::null_mut());
+        LineTo(hdc, scx + 90, scy);
+        if let Some(a) = s.game.station_approach() {
+            let dx = scx + a.position[0] / 2;
+            let dy = scy + a.position[1] / 2;
+            MoveToEx(hdc, dx - 4, dy, std::ptr::null_mut());
+            LineTo(hdc, dx + 4, dy);
+            MoveToEx(hdc, dx, dy - 4, std::ptr::null_mut());
+            LineTo(hdc, dx, dy + 4);
+            txt(hdc, scx - 30, scy + 100, "S");
+        }
+        if let Some(e) = s.game.enemy() {
+            let dx = scx + e.position[0] / 40;
+            let dy = scy + e.position[1] / 40;
+            MoveToEx(hdc, dx - 5, dy, std::ptr::null_mut());
+            LineTo(hdc, dx + 5, dy);
+            MoveToEx(hdc, dx, dy - 5, std::ptr::null_mut());
+            LineTo(hdc, dx, dy + 5);
+        }
+        // RIGHT: SP, RL, DC + compass
+        let rx = panel.right - 340;
+        vbar(hdc, rx, top + 10, "SP", i32::from(s.flight.speed), 32);
+        vbar(
+            hdc,
+            rx + 60,
+            top + 10,
+            "RL",
+            ((s.flight.orientation.side[0] / 256).abs()).clamp(0, 255),
+            255,
+        );
+        vbar(
+            hdc,
+            rx + 120,
+            top + 10,
+            "DC",
+            ((s.flight.orientation.nose[1] / 256).abs()).clamp(0, 255),
+            255,
+        );
+        let comp_x = rx + 210;
+        let comp_y = top + 55;
+        for r in [30, 15].iter() {
+            MoveToEx(hdc, comp_x - r, comp_y, std::ptr::null_mut());
+            LineTo(hdc, comp_x + r, comp_y);
+            MoveToEx(hdc, comp_x, comp_y - r, std::ptr::null_mut());
+            LineTo(hdc, comp_x, comp_y + r);
+        }
+        if let Some(a) = s.game.station_approach() {
+            let dot_x = comp_x + a.position[0] / 4;
+            let dot_y = comp_y + a.position[1] / 4;
+            MoveToEx(hdc, dot_x - 3, dot_y, std::ptr::null_mut());
+            LineTo(hdc, dot_x + 3, dot_y);
+            MoveToEx(hdc, dot_x, dot_y - 3, std::ptr::null_mut());
+            LineTo(hdc, dot_x, dot_y + 3);
+        }
+        txt(
+            hdc,
+            rx,
+            top + 105,
+            &format!("ENERGY {} SHIELD {} HULL {}", c.energy, c.shield, c.hull),
+        );
+        txt(
+            hdc,
+            rx,
+            top + 125,
+            &format!(
+                "pos {:?} nose {:?}",
+                s.flight.position, s.flight.orientation.nose
+            ),
+        );
+        txt(
+            hdc,
+            rx,
+            top + 145,
+            &format!(
+                "system {} cash {}Cr cargo {}/{}t",
+                s.game.current_system_number(),
+                s.game.commander().cash_tenths / 10,
+                s.game.commander().cargo.total_tonnes(),
+                s.game.commander().cargo.capacity()
+            ),
+        );
+        txt(hdc, 12, top + 215, &s.last);
+        txt(
+            hdc,
+            12,
+            top + 195,
+            &format!(
+                "trade item {}  jump idx {}  equip bit {}  {}",
+                s.trade_item,
+                s.jump_idx,
+                s.equip_idx,
                 if s.game.docked() {
                     "DOCKED"
                 } else {
                     "FREE FLIGHT"
                 }
             ),
-            format!(
-                "pos {:?}  nose {:?}  scene {scene}",
-                s.flight.position, s.flight.orientation.nose
-            ),
-            format!("station x={sx} y={sy} range={sz}  (dock: range<128, centered, aligned, slow)"),
-            format!(
-                "system {}  cash {} Cr  cargo {}/{}t",
-                s.game.current_system_number(),
-                s.game.commander().cash_tenths / 10,
-                s.game.commander().cargo.total_tonnes(),
-                s.game.commander().cargo.capacity()
-            ),
-            s.last.clone(),
-            format!(
-                "trade item {}  jump idx {}  equip bit {}",
-                s.trade_item, s.jump_idx, s.equip_idx
-            ),
-        ];
-        for line in texts {
-            draw_text(hdc, 10, by, &line);
-            by += 18;
-        }
-        if let Some([px, py, pz]) = stn {
-            // station marker in the viewport, offset by lateral position
-            let cx = rc.right / 2 + px * 3;
-            let cy = rc.bottom / 2 - 120 + py * 3;
-            let r = (3000 / (pz.abs() + 1)).clamp(4, 80);
-            MoveToEx(hdc, cx - r, cy, std::ptr::null_mut());
-            LineTo(hdc, cx + r, cy);
-            MoveToEx(hdc, cx, cy - r, std::ptr::null_mut());
-            LineTo(hdc, cx, cy + r);
-        }
+        );
         DeleteObject(green);
         DeleteObject(pen);
         DeleteObject(black);
