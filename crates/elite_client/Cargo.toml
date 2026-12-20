@@ -1,0 +1,11 @@
+[package]
+name = "elite_client"
+version.workspace = true
+edition.workspace = true
+
+[lints.rust]
+unsafe_code = "allow"
+
+[dependencies]
+elite_app = { path = "../elite_app" }
+elite_core = { path = "../elite_core" }
