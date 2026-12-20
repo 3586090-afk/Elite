@@ -48,6 +48,7 @@ fn main() -> ExitCode {
         Some("--dock" | "dock") => run_dock_mode(),
         Some("--dock-test" | "dock-test") => run_dock_test_mode(),
         Some("--voice" | "voice") => run_voice(),
+        Some("--sound" | "sound") => run_sound_mode(args.get(1).map(String::as_str)),
         Some(other) => {
             eprintln!("Неизвестный аргумент: {other}");
             print_usage();
@@ -297,6 +298,29 @@ fn run_voice() -> ExitCode {
         }
     }
 
+    ExitCode::SUCCESS
+}
+
+fn run_sound_mode(name: Option<&str>) -> ExitCode {
+    let event = match name {
+        Some("laser") => elite_app::sound::SoundEvent::Laser,
+        Some("missile") => elite_app::sound::SoundEvent::Missile,
+        Some("hit") => elite_app::sound::SoundEvent::Hit,
+        Some("docked") => elite_app::sound::SoundEvent::Docked,
+        Some("jump") => elite_app::sound::SoundEvent::Jump,
+        Some("ecm") => elite_app::sound::SoundEvent::Ecm,
+        Some("alarm") => elite_app::sound::SoundEvent::Alarm,
+        _ => {
+            eprintln!("--sound requires: laser|missile|hit|docked|jump|ecm|alarm");
+            return ExitCode::from(2);
+        }
+    };
+    let path = elite_app::sound::file_name(event);
+    if let Err(error) = std::fs::write(path, elite_app::sound::wav_bytes(event)) {
+        eprintln!("sound: {error}");
+        return ExitCode::FAILURE;
+    }
+    println!("sound: wrote {path}");
     ExitCode::SUCCESS
 }
 
