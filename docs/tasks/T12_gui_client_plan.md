@@ -90,7 +90,7 @@ viewport, а не отдельные области, чтобы viewport все�
 
 ### Этап 1 — Каркас окна (T12.1)
 
-- Дописать `main.rs`: регистрация класса, `CreateWindowExW` 1920×1024,
+- Дописать `main.rs`: регистрация класса, `CreateWindowExW` (минимум 1920×1024, максимум 2560×1440 через `WM_GETMINMAXINFO`),
   цикл `GetMessageW`/`DispatchMessageW`, `WM_DESTROY` → `PostQuitMessage`.
 - Критерий: окно открывается, закрывается крестиком, `cargo build -p elite_client` — exit 0.
 
