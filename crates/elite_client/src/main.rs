@@ -75,7 +75,9 @@ const WM_DESTROY: u32 = 0x0002;
 const WM_PAINT: u32 = 0x000F;
 const WM_COMMAND: u32 = 0x0111;
 const WM_KEYDOWN: u32 = 0x0100;
-const WM_KEYUP: u32 = 0x0101;
+const WM_MOUSEMOVE: u32 = 0x0200;
+const WM_LBUTTONDOWN: u32 = 0x0201;
+const WM_LBUTTONUP: u32 = 0x0202;
 const WM_TIMER: u32 = 0x0113;
 const WM_SIZE: u32 = 0x0005;
 const WM_GETMINMAXINFO: u32 = 0x0023;
@@ -139,6 +141,8 @@ extern "system" {
     fn GetDlgItem(parent: Hwnd, id: i32) -> Hwnd;
     fn SetWindowTextW(hwnd: Hwnd, text: *const u16) -> i32;
     fn InvalidateRect(hwnd: Hwnd, rect: *const Rect, erase: i32) -> i32;
+    fn GetAsyncKeyState(vkey: i32) -> i16;
+    fn SetFocus(hwnd: Hwnd) -> Hwnd;
 }
 
 fn wide(s: &str) -> Vec<u16> {
@@ -161,7 +165,8 @@ struct State {
     trade_item: usize,
     jump_idx: usize,
     equip_idx: usize,
-    keys: [bool; 6], // up, down, left, right, w, s
+    mouse: Option<(i32, i32)>,
+    mouse_active: bool,
 }
 fn state() -> &'static Mutex<State> {
     static S: OnceLock<Mutex<State>> = OnceLock::new();
@@ -194,7 +199,8 @@ fn state() -> &'static Mutex<State> {
             trade_item: 0,
             jump_idx: 0,
             equip_idx: 0,
-            keys: [false; 6],
+            mouse: None,
+            mouse_active: false,
             last: if lang == Lang::Ru {
                 "Клиент готов. Кнопки или стрелки/Space.".to_string()
             } else {
@@ -498,35 +504,17 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
                 }
             }
             unsafe {
+                SetFocus(hwnd);
                 InvalidateRect(hwnd, std::ptr::null(), 0);
             }
             0
         }
         WM_KEYDOWN => {
-            let mut s = state().lock().unwrap();
             match wp as u32 {
-                VK_UP => s.keys[0] = true,
-                VK_DOWN => s.keys[1] = true,
-                VK_LEFT => s.keys[2] = true,
-                VK_RIGHT => s.keys[3] = true,
-                0x57 => s.keys[4] = true,
-                0x53 => s.keys[5] = true,
-                VK_SPACE => {
-                    drop(s);
-                    do_command("fire");
-                }
-                0x44 => {
-                    drop(s);
-                    do_command("dock");
-                }
-                0x4C => {
-                    drop(s);
-                    do_command("launch");
-                }
-                0x54 => {
-                    drop(s);
-                    do_command("tick");
-                }
+                VK_SPACE => do_command("fire"),
+                0x44 => do_command("dock"),
+                0x4C => do_command("launch"),
+                0x54 => do_command("tick"),
                 VK_ESCAPE => unsafe {
                     PostQuitMessage(0);
                 },
@@ -534,24 +522,45 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
             }
             0
         }
-        WM_KEYUP => {
+        WM_MOUSEMOVE => {
             let mut s = state().lock().unwrap();
-            match wp as u32 {
-                VK_UP => s.keys[0] = false,
-                VK_DOWN => s.keys[1] = false,
-                VK_LEFT => s.keys[2] = false,
-                VK_RIGHT => s.keys[3] = false,
-                0x57 => s.keys[4] = false,
-                0x53 => s.keys[5] = false,
-                _ => {}
-            }
+            s.mouse = Some(((lp & 0xFFFF) as i32, (lp >> 16) as i32));
+            0
+        }
+        WM_LBUTTONDOWN => {
+            let mut s = state().lock().unwrap();
+            s.mouse = Some(((lp & 0xFFFF) as i32, (lp >> 16) as i32));
+            s.mouse_active = true;
+            0
+        }
+        WM_LBUTTONUP => {
+            state().lock().unwrap().mouse_active = false;
             0
         }
         WM_TIMER => {
+            let key = |v: u32| unsafe { (GetAsyncKeyState(v as i32) as u16) & 0x8000 != 0 };
             let mut s = state().lock().unwrap();
-            let roll = i32::from(s.keys[3]) * 8 - i32::from(s.keys[2]) * 8;
-            let pitch = i32::from(s.keys[0]) * 48 - i32::from(s.keys[1]) * 48;
-            let accel = i32::from(s.keys[4]) - i32::from(s.keys[5]);
+            let mut roll = i32::from(key(VK_RIGHT)) * 8 - i32::from(key(VK_LEFT)) * 8;
+            let mut pitch = i32::from(key(VK_UP)) * 48 - i32::from(key(VK_DOWN)) * 48;
+            let accel = i32::from(key(0x57)) - i32::from(key(0x53));
+            if s.mouse_active {
+                if let Some((mx, my)) = s.mouse {
+                    let cx = VIEW_W / 2;
+                    let cy = VIEW_H / 2 - 115;
+                    if mx < VIEW_W - PANEL_W && my < VIEW_H - 230 {
+                        if mx > cx + 30 {
+                            roll = 8;
+                        } else if mx < cx - 30 {
+                            roll = -8;
+                        }
+                        if my > cy + 30 {
+                            pitch = -48;
+                        } else if my < cy - 30 {
+                            pitch = 48;
+                        }
+                    }
+                }
+            }
             if roll != 0 || pitch != 0 || accel != 0 {
                 s.flight.tick(roll, pitch, accel);
                 sync_flight(&mut s);
@@ -669,8 +678,21 @@ fn paint(hwnd: Hwnd) {
             }
         }
         // --- Crosshair (sights) + pitch/roll ladder, original Elite style ---
-        let cx = rc.right / 2;
-        let cy = rc.bottom / 2 - 115;
+        let (mx, my) = state()
+            .lock()
+            .unwrap()
+            .mouse
+            .unwrap_or((rc.right / 2, rc.bottom / 2 - 115));
+        let cx = if mx < rc.right - PANEL_W && my < rc.bottom - 230 {
+            mx
+        } else {
+            rc.right / 2
+        };
+        let cy = if mx < rc.right - PANEL_W && my < rc.bottom - 230 {
+            my
+        } else {
+            rc.bottom / 2 - 115
+        };
         MoveToEx(hdc, cx - 24, cy, std::ptr::null_mut());
         LineTo(hdc, cx - 8, cy);
         MoveToEx(hdc, cx + 8, cy, std::ptr::null_mut());
