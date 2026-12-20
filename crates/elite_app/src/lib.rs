@@ -17,6 +17,7 @@ pub mod game;
 pub mod nav;
 pub mod render;
 pub mod report;
+pub mod sound;
 pub mod voice;
 
 pub use commands::{execute, help_text, parse, Command, CommandError, CommandOutcome};
