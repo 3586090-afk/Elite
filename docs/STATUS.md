@@ -340,3 +340,10 @@ lib; CLI `elite_app --dock [scenario]` — 11 сценарных строк ви
 
 - `crates/elite_core/src/combat.rs`: энергия/щиты/корпус (байты), лазеры по `LASER_*`, ракеты, ECM, `ai_action`. Только `commands::execute` — голос и stdin идут одним путём.
 - `cargo test --workspace` — 177 passed; fmt/clippy — exit 0.
+
+
+## T10-B (локально проверено)
+
+- Спавн врага на `DORND` при прыжке, `Game::tick_combat` (ИИ, движение, перезарядка), команда `tick`.
+- Оборудование: `EQUIPMENT_PRICE_TENTHS`, `Game::buy_equipment`, команда `equip <бит>`; голосовая фраза `tick`.
+- `cargo test --workspace` — 180 passed; fmt/clippy — exit 0.

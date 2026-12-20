@@ -26,8 +26,10 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use elite_core::combat::{CombatState, EcmError, Enemy, FireError, HitOutcome, MISSILE_DAMAGE};
-use elite_core::commander::{Commander, EQUIP_ECM, LASER_FRONT};
+use elite_core::combat::{
+    ai_action, AiAction, CombatState, EcmError, Enemy, FireError, HitOutcome, MISSILE_DAMAGE,
+};
+use elite_core::commander::{Commander, EQUIPMENT_PRICE_TENTHS, EQUIP_ECM, LASER_FRONT};
 use elite_core::docking::{check_docking, DockOutcome, StationApproach};
 use elite_core::flight::Orientation;
 use elite_core::market::{Market, TradeError, Wallet, ITEMS};
@@ -233,6 +235,14 @@ pub enum MissileError {
     NoMissiles,
 }
 
+/// Отказ покупки оборудования.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum EquipmentError {
+    UnknownBit(u8),
+    AlreadyInstalled,
+    NoCash { needed: u32, cash: u32 },
+}
+
 /// Игра вертикального среза: один командир, одна текущая система и её рынок.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Game {
@@ -398,6 +408,73 @@ impl Game {
         self.combat.activate_ecm()
     }
 
+    /// Детерминированный спавн врага: позиция зависит от одного `DORND`
+    /// (та же последовательность, что и рынок — предсказуемо в тестах).
+    pub fn spawn_enemy(&mut self) -> Enemy {
+        let roll = self.rng.dornd().a;
+        let enemy = Enemy::hostile_ahead([
+            i32::from(roll % 41) - 20,
+            i32::from(roll % 31) - 15,
+            1500 + i32::from(roll % 201),
+        ]);
+        self.enemy = Some(enemy);
+        enemy
+    }
+
+    /// Один тик боя: ИИ решает, враг двигается/стреляет, энергия и щиты
+    /// обоих кораблей перезаряжаются. Возвращает действие ИИ.
+    pub fn tick_combat(&mut self) -> AiAction {
+        let Some(enemy) = self.enemy.as_mut() else {
+            return AiAction::Hold;
+        };
+        let action = ai_action(enemy, [0, 0, 0]);
+        match action {
+            AiAction::Fire { damage } => {
+                enemy.combat.energy = enemy.combat.energy.saturating_sub(damage);
+                self.combat.apply_hit(damage);
+            }
+            AiAction::Pursue => {
+                let nose = enemy.orientation.nose;
+                let speed = enemy.speed as i32;
+                for (axis, &component) in nose.iter().enumerate() {
+                    let h = component / 256;
+                    enemy.position[axis] += h.signum() * (h.abs() * speed * 4 / 256);
+                }
+            }
+            AiAction::TurnToward => {
+                enemy.orientation.pitch_roll(0, 1);
+                enemy.orientation.normalise();
+            }
+            _ => {}
+        }
+        if let Some(enemy) = self.enemy.as_mut() {
+            enemy.combat.tick();
+        }
+        self.combat.tick();
+        action
+    }
+
+    /// Купить оборудование по биту 0..5: цена из `EQUIPMENT_PRICE_TENTHS`,
+    /// при нехватке денег или уже установленном устройстве — отказ.
+    pub fn buy_equipment(&mut self, bit: u8) -> Result<(), EquipmentError> {
+        if bit > 5 {
+            return Err(EquipmentError::UnknownBit(bit));
+        }
+        if self.commander.equipment & (1 << bit) != 0 {
+            return Err(EquipmentError::AlreadyInstalled);
+        }
+        let price = EQUIPMENT_PRICE_TENTHS[bit as usize];
+        if self.commander.cash_tenths < price {
+            return Err(EquipmentError::NoCash {
+                needed: price,
+                cash: self.commander.cash_tenths,
+            });
+        }
+        self.commander.cash_tenths -= price;
+        self.commander.equipment |= 1 << bit;
+        Ok(())
+    }
+
     /// Ремонт только в `DOCKED`: восстанавливает энергию, щиты и корпус.
     pub fn repair(&mut self) -> bool {
         if !self.docked {
@@ -560,6 +637,7 @@ impl Game {
         self.commander.system_y = info.y;
         self.current_system = target;
         self.market = Market::generate(&mut self.rng, info.data.economy);
+        self.spawn_enemy();
 
         // SOLAR (`tt18.asm:310-318` -> `solar.asm:92-97`): прибытие в новую
         // систему уменьшает юридический статус вдвое, `LSR FIST`.

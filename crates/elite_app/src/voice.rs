@@ -94,6 +94,7 @@ pub fn normalize_phrase(line: &str) -> Option<&'static str> {
         "launch" | "take off" | "undock" => Some("launch"),
         "hyperspace" | "jump" | "hyperjump" => Some("jump"),
         "repair" | "repair ship" => Some("repair"),
+        "tick" => Some("tick"),
         "market" => Some("market"),
         "status" => Some("status"),
         "nav" | "chart" => Some("nav"),

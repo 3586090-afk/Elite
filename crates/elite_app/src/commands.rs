@@ -42,8 +42,12 @@ pub enum Command {
     Dock,
     /// Вылет со станции.
     Launch,
-    /// Ремонт (заглушка T08).
+    /// Ремонт (T10-A).
     Repair,
+    /// Купить оборудование по биту 0..5 (T10-B).
+    Equip { bit: u8 },
+    /// Один тик боя: ИИ и перезарядка (T10-B).
+    Tick,
     /// Справка.
     Help,
     /// Выход.
@@ -159,8 +163,30 @@ pub fn parse(line: &str) -> Result<Command, CommandError> {
         "dock" => Ok(Command::Dock),
         "launch" => Ok(Command::Launch),
         "repair" => Ok(Command::Repair),
+        "tick" => Ok(Command::Tick),
+        "equip" => Ok(Command::Equip {
+            bit: parse_bit(words.next())?,
+        }),
         other => Err(CommandError::Unknown(other.to_string())),
     }
+}
+
+fn parse_bit(value: Option<&str>) -> Result<u8, CommandError> {
+    let value = value.ok_or(CommandError::MissingArgument {
+        command: "equip",
+        argument: "бит",
+    })?;
+    let number: u16 = value.parse().map_err(|_| CommandError::BadNumber {
+        argument: "бит",
+        value: value.to_string(),
+    })?;
+    if number > u16::from(u8::MAX) {
+        return Err(CommandError::BadNumber {
+            argument: "бит",
+            value: value.to_string(),
+        });
+    }
+    Ok(number as u8)
 }
 
 fn parse_item(value: Option<&str>) -> Result<usize, CommandError> {
@@ -316,6 +342,25 @@ pub fn execute(game: &mut Game, command: &Command) -> CommandOutcome {
                 CommandOutcome::print("Корабль разрушен.".to_string())
             }
         },
+        Command::Equip { bit } => match game.buy_equipment(*bit) {
+            Ok(()) => CommandOutcome::print(format!(
+                "Оборудование {bit} установлено ({} Cr).",
+                game.commander().cash_tenths
+            )),
+            Err(crate::game::EquipmentError::UnknownBit(b)) => {
+                CommandOutcome::print(format!("Неизвестный бит оборудования {b}."))
+            }
+            Err(crate::game::EquipmentError::AlreadyInstalled) => {
+                CommandOutcome::print("Оборудование уже установлено.".to_string())
+            }
+            Err(crate::game::EquipmentError::NoCash { needed, cash }) => {
+                CommandOutcome::print(format!("Нужно {needed} десятых, в наличии {cash}."))
+            }
+        },
+        Command::Tick => {
+            let action = game.tick_combat();
+            CommandOutcome::print(format!("Тик боя: действие ИИ {:?}.", action))
+        }
         Command::Repair => {
             if game.repair() {
                 CommandOutcome::print(
