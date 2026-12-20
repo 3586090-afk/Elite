@@ -722,6 +722,43 @@ impl Game {
         text
     }
 
+    /// Приборная панель (T11): энергия, щиты, корпус, ракеты, топливо,
+    /// противник (дальность/вектор) и флаг DOCKED. Целые значения только.
+    #[must_use]
+    pub fn instruments_text(&self) -> String {
+        let c = self.combat;
+        let mut text = format!(
+            "Приборы: энергия {}, щиты {}, корпус {}",
+            c.energy, c.shield, c.hull,
+        );
+        text.push_str(&format!(
+            "\n  ракеты {}, топливо {}, ECM {} тиков, {}",
+            self.commander.missiles,
+            light_years_text(u16::from(self.commander.fuel)),
+            c.ecm_ticks,
+            if self.docked {
+                "DOCKED"
+            } else {
+                "в свободном полёте"
+            }
+        ));
+        match self.enemy {
+            Some(enemy) => {
+                let range: i64 = enemy
+                    .position
+                    .iter()
+                    .map(|v| i64::from(*v) * i64::from(*v))
+                    .sum();
+                text.push_str(&format!(
+                    "\n  противник: позиция {:?}, дальность^2 {}, щиты {}, корпус {}",
+                    enemy.position, range, enemy.combat.shield, enemy.combat.hull
+                ));
+            }
+            None => text.push_str("\n  противник: нет"),
+        }
+        text
+    }
+
     /// Текст рынка: номер, товар, единица, цена в Cr, наличие, запас в трюме.
     #[must_use]
     pub fn market_text(&self) -> String {
