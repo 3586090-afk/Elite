@@ -116,8 +116,8 @@ extern "system" {
     fn DispatchMessageW(msg: *const Msg) -> Lresult;
     fn DefWindowProcW(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lresult;
     fn PostQuitMessage(code: i32);
-    fn GetDC(hwnd: Hwnd) -> Hdc;
-    fn ReleaseDC(hwnd: Hwnd, hdc: Hdc) -> i32;
+    fn BeginPaint(hwnd: Hwnd, ps: *mut PaintStruct) -> Hdc;
+    fn EndPaint(hwnd: Hwnd, ps: *const PaintStruct) -> i32;
     fn CreatePen(style: i32, width: i32, color: u32) -> Hpen;
     fn CreateSolidBrush(color: u32) -> Hbrush;
     fn DeleteObject(obj: *mut c_void) -> i32;
@@ -402,12 +402,7 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
             }
             0
         }
-        WM_TIMER => {
-            unsafe {
-                InvalidateRect(hwnd, std::ptr::null(), 1);
-            }
-            0
-        }
+        WM_TIMER => 0, // no forced redraw: avoids flicker; redraw only on input/resize
         WM_PAINT => {
             paint(hwnd);
             0
@@ -423,9 +418,32 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
     }
 }
 
+#[repr(C)]
+struct PaintStruct {
+    hdc: Hdc,
+    erase: i32,
+    rcpaint: Rect,
+    restore: i32,
+    update: i32,
+    reserved: [usize; 6],
+}
+
 fn paint(hwnd: Hwnd) {
     unsafe {
-        let hdc = GetDC(hwnd);
+        let mut ps = PaintStruct {
+            hdc: std::ptr::null_mut(),
+            erase: 0,
+            rcpaint: Rect {
+                left: 0,
+                top: 0,
+                right: 0,
+                bottom: 0,
+            },
+            restore: 0,
+            update: 0,
+            reserved: [0; 6],
+        };
+        let hdc = BeginPaint(hwnd, &mut ps);
         let mut rc = Rect {
             left: 0,
             top: 0,
@@ -494,7 +512,7 @@ fn paint(hwnd: Hwnd) {
         }
         DeleteObject(pen);
         DeleteObject(black);
-        ReleaseDC(hwnd, hdc);
+        EndPaint(hwnd, &ps);
     }
 }
 
