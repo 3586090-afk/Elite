@@ -18,6 +18,8 @@ use crate::nav::light_years_text;
 pub enum Command {
     /// Экран статуса.
     Status,
+    /// Приборная панель (T11).
+    Instruments,
     /// Экран рынка.
     Market,
     /// Список достижимых систем.
@@ -134,6 +136,7 @@ pub fn parse(line: &str) -> Result<Command, CommandError> {
 
     match name.to_ascii_lowercase().as_str() {
         "status" | "st" | "s" => Ok(Command::Status),
+        "instruments" | "inst" | "i" => Ok(Command::Instruments),
         "market" | "mk" | "m" => Ok(Command::Market),
         "nav" | "chart" | "list" | "n" => Ok(Command::Nav),
         "help" | "h" | "?" => Ok(Command::Help),
@@ -250,6 +253,7 @@ fn parse_path<'a, I: Iterator<Item = &'a str>>(words: I) -> Result<PathBuf, Comm
 pub fn execute(game: &mut Game, command: &Command) -> CommandOutcome {
     match command {
         Command::Status => CommandOutcome::print(game.status_text()),
+        Command::Instruments => CommandOutcome::print(game.instruments_text()),
         Command::Market => CommandOutcome::print(game.market_text()),
         Command::Nav => CommandOutcome::print(game.navigation_text()),
         Command::Help => CommandOutcome::print(help_text()),
@@ -379,6 +383,7 @@ pub fn help_text() -> String {
     "\
 Команды:
   status              состояние командира и текущей системы
+  instruments         приборная панель: энергия, щиты, корпус, противник
   market              рынок: цена, наличие, запас в трюме
   nav                 системы, достижимые на остатке топлива
   buy <товар> <кол>   купить товар (номер из market)
