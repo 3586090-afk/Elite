@@ -157,6 +157,9 @@ struct State {
     stars: Vec<(i32, i32)>,
     last: String,
     lang: Lang,
+    trade_item: usize,
+    jump_idx: usize,
+    equip_idx: usize,
 }
 fn state() -> &'static Mutex<State> {
     static S: OnceLock<Mutex<State>> = OnceLock::new();
@@ -181,6 +184,9 @@ fn state() -> &'static Mutex<State> {
             scene: 0,
             stars,
             lang,
+            trade_item: 0,
+            jump_idx: 0,
+            equip_idx: 0,
             last: if lang == Lang::Ru {
                 "Клиент готов. Кнопки или стрелки/Space.".to_string()
             } else {
@@ -201,7 +207,7 @@ fn do_command(cmd: &str) {
     }
 }
 
-fn button_labels(lang: Lang) -> [(&'static str, u32, &'static str); 19] {
+fn button_labels(lang: Lang) -> [(&'static str, u32, &'static str); 23] {
     match lang {
         Lang::Ru => [
             ("Статус", 100, "status"),
@@ -215,14 +221,18 @@ fn button_labels(lang: Lang) -> [(&'static str, u32, &'static str); 19] {
             ("ECM", 108, "ecm"),
             ("Тик", 109, "tick"),
             ("Ремонт", 110, "repair"),
-            ("Оборуд. 0", 111, "equip 0"),
-            ("Оборуд. 1", 112, "equip 1"),
-            ("Прыжок далее", 113, "jump-next"),
-            ("Сохранить", 114, "save elite.sav"),
-            ("Загрузить", 115, "load elite.sav"),
-            ("Звук: лазер", 116, "sound"),
-            ("Сцена", 117, "scene"),
-            ("Язык: EN", 118, "lang"),
+            ("Товар >", 111, "trade-next"),
+            ("Купить 1", 112, "buy"),
+            ("Продать", 113, "sell"),
+            ("Система >", 114, "jump-next-sel"),
+            ("Прыжок", 115, "jump-sel"),
+            ("Оборуд. >", 116, "equip-next"),
+            ("Купить оборуд.", 117, "equip-sel"),
+            ("Сохранить", 118, "save elite.sav"),
+            ("Загрузить", 119, "load elite.sav"),
+            ("Звук: лазер", 120, "sound"),
+            ("Сцена", 121, "scene"),
+            ("Язык: RU/EN", 122, "lang"),
         ],
         Lang::En => [
             ("Status", 100, "status"),
@@ -236,21 +246,25 @@ fn button_labels(lang: Lang) -> [(&'static str, u32, &'static str); 19] {
             ("ECM", 108, "ecm"),
             ("Tick", 109, "tick"),
             ("Repair", 110, "repair"),
-            ("Equip 0", 111, "equip 0"),
-            ("Equip 1", 112, "equip 1"),
-            ("Jump next", 113, "jump-next"),
-            ("Save", 114, "save elite.sav"),
-            ("Load", 115, "load elite.sav"),
-            ("Sound laser", 116, "sound"),
-            ("Scene", 117, "scene"),
-            ("Language: RU", 118, "lang"),
+            ("Item >", 111, "trade-next"),
+            ("Buy 1", 112, "buy"),
+            ("Sell", 113, "sell"),
+            ("System >", 114, "jump-next-sel"),
+            ("Jump", 115, "jump-sel"),
+            ("Equip >", 116, "equip-next"),
+            ("Buy equip.", 117, "equip-sel"),
+            ("Save", 118, "save elite.sav"),
+            ("Load", 119, "load elite.sav"),
+            ("Sound laser", 120, "sound"),
+            ("Scene", 121, "scene"),
+            ("Language: EN/RU", 122, "lang"),
         ],
     }
 }
 
 fn create_buttons(hwnd: Hwnd, inst: Hinst) {
     let class = wide("BUTTON");
-    let mut y = 20;
+    let mut y = 8;
     for (label, id, _) in button_labels(state().lock().unwrap().lang) {
         let title = wide(label);
         unsafe {
@@ -262,14 +276,14 @@ fn create_buttons(hwnd: Hwnd, inst: Hinst) {
                 VIEW_W - PANEL_W + 10,
                 y,
                 PANEL_W - 20,
-                44,
+                32,
                 hwnd,
                 id as *mut c_void,
                 inst,
                 std::ptr::null_mut(),
             );
         }
-        y += 52;
+        y += 38;
     }
 }
 
@@ -296,7 +310,7 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
         WM_SIZE => 0,
         WM_COMMAND => {
             let id = (wp & 0xFFFF) as u32;
-            if id == 118 {
+            if id == 122 {
                 let mut s = state().lock().unwrap();
                 s.lang = if s.lang == Lang::Ru {
                     Lang::En
@@ -322,16 +336,44 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
                 .iter()
                 .find(|b| b.1 == id)
             {
-                if *cmd == "jump-next" {
+                if *cmd == "trade-next" {
+                    let mut s = state().lock().unwrap();
+                    s.trade_item = (s.trade_item + 1) % 17;
+                    s.last = format!("trade item {}", s.trade_item);
+                } else if *cmd == "buy" {
+                    let item = state().lock().unwrap().trade_item;
+                    do_command(&format!("buy {item} 1"));
+                } else if *cmd == "sell" {
+                    let item = state().lock().unwrap().trade_item;
+                    do_command(&format!("sell {item}"));
+                } else if *cmd == "jump-next-sel" {
+                    let mut s = state().lock().unwrap();
+                    let n = s.game.reachable_systems().len();
+                    if n > 0 {
+                        s.jump_idx = (s.jump_idx + 1) % n;
+                        s.last = format!("jump target idx {} / {}", s.jump_idx, n);
+                    } else {
+                        s.last = "No reachable systems.".to_string();
+                    }
+                } else if *cmd == "jump-sel" {
                     let target = {
                         let s = state().lock().unwrap();
-                        s.game.reachable_systems().first().map(|c| c.info.number)
+                        let rs = s.game.reachable_systems();
+                        rs.get(s.jump_idx.min(rs.len().saturating_sub(1)))
+                            .map(|c| c.info.number)
                     };
                     if let Some(t) = target {
                         do_command(&format!("jump {t}"));
                     } else {
                         state().lock().unwrap().last = "No reachable systems.".to_string();
                     }
+                } else if *cmd == "equip-next" {
+                    let mut s = state().lock().unwrap();
+                    s.equip_idx = (s.equip_idx + 1) % 6;
+                    s.last = format!("equip bit {}", s.equip_idx);
+                } else if *cmd == "equip-sel" {
+                    let bit = state().lock().unwrap().equip_idx;
+                    do_command(&format!("equip {bit}"));
                 } else if *cmd == "sound" {
                     let _ = std::fs::write(
                         "laser.wav",
@@ -500,6 +542,10 @@ fn paint(hwnd: Hwnd) {
             format!(
                 "flight speed {}, pos {:?}  scene {scene}",
                 s.flight.speed, s.flight.position
+            ),
+            format!(
+                "trade item {}  jump idx {}  equip bit {}",
+                s.trade_item, s.jump_idx, s.equip_idx
             ),
         ];
         lines.extend(s.game.status_text().lines().take(2).map(|l| l.to_string()));
