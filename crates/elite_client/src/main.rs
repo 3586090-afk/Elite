@@ -135,11 +135,19 @@ extern "system" {
     fn LoadCursorW(inst: Hinst, name: *const u16) -> *mut c_void;
     fn AdjustWindowRect(rect: *mut Rect, style: u32, menu: i32) -> i32;
     fn GetLastError() -> u32;
+    fn GetDlgItem(parent: Hwnd, id: i32) -> Hwnd;
+    fn SetWindowTextW(hwnd: Hwnd, text: *const u16) -> i32;
     fn InvalidateRect(hwnd: Hwnd, rect: *const Rect, erase: i32) -> i32;
 }
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Lang {
+    Ru,
+    En,
 }
 
 struct State {
@@ -148,6 +156,7 @@ struct State {
     scene: usize,
     stars: Vec<(i32, i32)>,
     last: String,
+    lang: Lang,
 }
 fn state() -> &'static Mutex<State> {
     static S: OnceLock<Mutex<State>> = OnceLock::new();
@@ -158,12 +167,25 @@ fn state() -> &'static Mutex<State> {
             let d = rng.dornd();
             stars.push((i32::from(d.a) * 8 % VIEW_W, i32::from(d.x) * 4 % VIEW_H));
         }
+        let lang = match std::fs::read_to_string("client_lang.txt")
+            .ok()
+            .as_deref()
+            .map(str::trim)
+        {
+            Some("en") => Lang::En,
+            _ => Lang::Ru,
+        };
         Mutex::new(State {
             game: Game::new(),
             flight: FlightState::new_front(),
             scene: 0,
             stars,
-            last: "Elite client ready. Use buttons or arrows/Space.".to_string(),
+            lang,
+            last: if lang == Lang::Ru {
+                "Клиент готов. Кнопки или стрелки/Space.".to_string()
+            } else {
+                "Client ready. Use buttons or arrows/Space.".to_string()
+            },
         })
     })
 }
@@ -179,31 +201,57 @@ fn do_command(cmd: &str) {
     }
 }
 
-const BUTTONS: [(&str, u32, &str); 18] = [
-    ("Status", 100, "status"),
-    ("Instruments", 101, "instruments"),
-    ("Market", 102, "market"),
-    ("Nav", 103, "nav"),
-    ("Dock", 104, "dock"),
-    ("Launch", 105, "launch"),
-    ("Fire", 106, "fire"),
-    ("Missile", 107, "missile"),
-    ("ECM", 108, "ecm"),
-    ("Tick", 109, "tick"),
-    ("Repair", 110, "repair"),
-    ("Equip 0", 111, "equip 0"),
-    ("Equip 1", 112, "equip 1"),
-    ("Jump next", 113, "jump-next"),
-    ("Save", 114, "save elite.sav"),
-    ("Load", 115, "load elite.sav"),
-    ("Sound laser", 116, "sound"),
-    ("Scene", 117, "scene"),
-];
+fn button_labels(lang: Lang) -> [(&'static str, u32, &'static str); 19] {
+    match lang {
+        Lang::Ru => [
+            ("Статус", 100, "status"),
+            ("Приборы", 101, "instruments"),
+            ("Рынок", 102, "market"),
+            ("Навигация", 103, "nav"),
+            ("Стыковка", 104, "dock"),
+            ("Вылет", 105, "launch"),
+            ("Огонь", 106, "fire"),
+            ("Ракета", 107, "missile"),
+            ("ECM", 108, "ecm"),
+            ("Тик", 109, "tick"),
+            ("Ремонт", 110, "repair"),
+            ("Оборуд. 0", 111, "equip 0"),
+            ("Оборуд. 1", 112, "equip 1"),
+            ("Прыжок далее", 113, "jump-next"),
+            ("Сохранить", 114, "save elite.sav"),
+            ("Загрузить", 115, "load elite.sav"),
+            ("Звук: лазер", 116, "sound"),
+            ("Сцена", 117, "scene"),
+            ("Язык: EN", 118, "lang"),
+        ],
+        Lang::En => [
+            ("Status", 100, "status"),
+            ("Instruments", 101, "instruments"),
+            ("Market", 102, "market"),
+            ("Nav", 103, "nav"),
+            ("Dock", 104, "dock"),
+            ("Launch", 105, "launch"),
+            ("Fire", 106, "fire"),
+            ("Missile", 107, "missile"),
+            ("ECM", 108, "ecm"),
+            ("Tick", 109, "tick"),
+            ("Repair", 110, "repair"),
+            ("Equip 0", 111, "equip 0"),
+            ("Equip 1", 112, "equip 1"),
+            ("Jump next", 113, "jump-next"),
+            ("Save", 114, "save elite.sav"),
+            ("Load", 115, "load elite.sav"),
+            ("Sound laser", 116, "sound"),
+            ("Scene", 117, "scene"),
+            ("Language: RU", 118, "lang"),
+        ],
+    }
+}
 
 fn create_buttons(hwnd: Hwnd, inst: Hinst) {
     let class = wide("BUTTON");
     let mut y = 20;
-    for (label, id, _) in BUTTONS {
+    for (label, id, _) in button_labels(state().lock().unwrap().lang) {
         let title = wide(label);
         unsafe {
             CreateWindowExW(
@@ -248,7 +296,32 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
         WM_SIZE => 0,
         WM_COMMAND => {
             let id = (wp & 0xFFFF) as u32;
-            if let Some((_, _, cmd)) = BUTTONS.iter().find(|b| b.1 == id) {
+            if id == 118 {
+                let mut s = state().lock().unwrap();
+                s.lang = if s.lang == Lang::Ru {
+                    Lang::En
+                } else {
+                    Lang::Ru
+                };
+                let _ = std::fs::write(
+                    "client_lang.txt",
+                    if s.lang == Lang::En { "en" } else { "ru" },
+                );
+                let lang = s.lang;
+                drop(s);
+                for (label, bid, _) in button_labels(lang) {
+                    let h = unsafe { GetDlgItem(hwnd, bid as i32) };
+                    if !h.is_null() {
+                        let w = wide(label);
+                        unsafe {
+                            SetWindowTextW(h, w.as_ptr());
+                        }
+                    }
+                }
+            } else if let Some((_, _, cmd)) = button_labels(state().lock().unwrap().lang)
+                .iter()
+                .find(|b| b.1 == id)
+            {
                 if *cmd == "jump-next" {
                     let target = {
                         let s = state().lock().unwrap();
