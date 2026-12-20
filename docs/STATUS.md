@@ -1,6 +1,21 @@
 # STATUS
 
-Обновлено: 2026-12-13 (T10-A добавлен ниже).
+Обновлено: 2026-12-20 (T12 GUI-клиент: приёмка этапа 6).
+
+## T12 — GUI-клиент (ACCEPT, визуально подтверждено пользователем)
+
+- `crates/elite_client` (Win32/GDI, только `std`): окно 1920×1024–2560×1440,
+  viewport + HUD-оверлей, панель кнопок (статус/приборы/рынок/nav/dock/launch/
+  fire/missile/ecm/tick/repair/equip 0–1/jump-next/save/load/sound/scene),
+  клавиатура полёта, язык RU/EN (`client_lang.txt`).
+- Исправлено: `RegisterClassW` (cbClsExtra/cbWndExtra — `i32`), мерцание
+  (`BeginPaint`/`EndPaint`, `WM_TIMER` не форсит перерисовку) — мерцание
+  подтверждено пропавшим пользователем 20.12.2026.
+- Приёмка 20.12.2026: `cargo fmt --check`, `cargo clippy --all-targets
+  --all-features -- -D warnings`, `cargo test --workspace` (183 теста,
+  0 failed), `cargo build --release -p elite_client` — exit 0.
+- Запуск: `C:\Users\Dar\Desktop\START-Elite-Client.bat` или
+  `target/release/elite_client.exe`.
 
 ## Среда (новая машина)
 
