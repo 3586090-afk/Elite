@@ -39,8 +39,8 @@ struct Msg {
 struct WndClass {
     style: u32,
     lpfn: extern "system" fn(Hwnd, u32, Wparam, Lparam) -> Lresult,
-    cbcls: usize,
-    cbwnd: usize,
+    cbcls: i32,
+    cbwnd: i32,
     hinst: Hinst,
     hicon: *mut c_void,
     hcursor: *mut c_void,
