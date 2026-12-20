@@ -25,7 +25,7 @@
 | T09-A | Станция Coriolis: blueprint, `project_shape`, `--station` | **ACCEPT** | T07 |
 | T09-B | Ядро стыковки (`docking.rs`), `--dock`, `Game::try_dock` | **ACCEPT** | T09-A |
 | T09-C | Прогонщик сценариев `--dock-test`, интеграционные тесты | **ACCEPT** | T09-B |
-| T10-A | Хвосты стыковки: `DockError::NotInRange`, команды `dock`/`launch`, запрет jump/огня в `DOCKED` | next | T09-C |
+| T10-A | Хвосты стыковки: `DockError::NotInRange`, команды `dock`/`launch`, запрет jump/огня в `DOCKED` | **ACCEPT** (локально: `cargo test --workspace`, fmt, clippy) | T09-C |
 | T10 | Бой, ИИ, оборудование | planned | T10-A |
 | T11 | Интерфейс приборов, звук, упаковка релиза | planned | T10 |
 
@@ -35,4 +35,4 @@ T10-A (см. `docs/HANDOVER.md` §5 и `docs/RELEASE_PLAN.md`, фаза 2):
 `DockError::NotInRange` — тихий `OutOfRange` больше не маскируется под
 `NoStation`; интеграция команд (`commands::dock` → `Game::try_dock`, запрет
 jump/огня в `DOCKED`, команда `launch`); тесты + приёмка `T10A_VERIFY.ps1`.
-Затем T10 — бой/ИИ/оборудование.
+T10-A закрыт: `DockError::NotInRange`/`AlreadyDocked`, `Game::launch`, `JumpError::Docked`, команда `dock` через `Game::try_dock`, запрет `fire` в `DOCKED`, тесты `crates/elite_app/tests/dock_t10a.rs`. Затем T10 — бой/ИИ/оборудование.

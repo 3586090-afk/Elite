@@ -214,6 +214,15 @@ fn dock_flag_status_and_jump_reset() {
     assert_eq!(ecm.text, "not available in this build");
     assert!(game.docked(), "заглушка ECM не снимает стыковку");
 
+    // В DOCKED прыжок запрещён (T10-A): сначала вылет.
+    let target = game
+        .reachable_systems()
+        .first()
+        .map(|candidate| candidate.info.number)
+        .expect("из Lave есть достижимые системы");
+    assert_eq!(game.jump(target), Err(elite_app::JumpError::Docked));
+    execute(&mut game, &parse("launch").expect("parse launch"));
+
     // Успешный прыжок в первую достижимую систему сбрасывает флаг.
     let target = game
         .reachable_systems()

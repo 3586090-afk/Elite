@@ -1,6 +1,6 @@
 # STATUS
 
-Обновлено: 2026-12-13.
+Обновлено: 2026-12-13 (T10-A добавлен ниже).
 
 ## Среда (новая машина)
 
@@ -327,3 +327,10 @@ lib; CLI `elite_app --dock [scenario]` — 11 сценарных строк ви
 3. Затем **T10** — бой/ИИ/оборудование по `docs/ROADMAP.md`.
 
 - T06-A/B/C и T07 — DONE/ACCEPT (см. «Работает и проверено» и `docs/ORCHESTRATION.md`).
+
+
+## T10-A (локально проверено)
+
+- `DockError::NotInRange` / `AlreadyDocked`, `Game::launch()`, `JumpError::Docked`.
+- Команда `dock` идёт через `Game::try_dock` с хранимыми ориентацией и `DELTA`; `fire` в `DOCKED` запрещён.
+- `cargo test --workspace` — exit 0; `cargo fmt --check` и `cargo clippy --all-targets --all-features -- -D warnings` — exit 0.

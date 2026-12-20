@@ -136,6 +136,8 @@ pub enum JumpError {
     OutOfRange { distance: u16, fuel: u8 },
     /// Топлива меньше расстояния — `RANGE?`.
     NotEnoughFuel { distance: u16, fuel: u8 },
+    /// Гиперпрыжок запрещён в `DOCKED` (`hyp.asm:67-74`).
+    Docked,
 }
 
 impl fmt::Display for JumpError {
@@ -155,6 +157,7 @@ impl fmt::Display for JumpError {
                 light_years_text(*distance),
                 light_years_text(u16::from(*fuel))
             ),
+            Self::Docked => write!(f, "DOCKED: гиперпрыжок запрещён, сначала вылет (launch)"),
         }
     }
 }
@@ -166,12 +169,18 @@ impl std::error::Error for JumpError {}
 pub enum DockError {
     /// В [`Game`] нет данных о станции (`station_approach` не задан).
     NoStation,
+    /// Станция есть, но гейт близости `MA65` не пройден: тихий отказ без урона.
+    NotInRange,
+    /// Уже пристыкован: повторная стыковка не имеет смысла.
+    AlreadyDocked,
 }
 
 impl fmt::Display for DockError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoStation => write!(f, "нет станции для стыковки"),
+            Self::NotInRange => write!(f, "станция вне зоны стыковки"),
+            Self::AlreadyDocked => write!(f, "уже пристыкован"),
         }
     }
 }
@@ -218,6 +227,8 @@ pub struct Game {
     rng: Rng,
     docked: bool,
     station_approach: Option<StationApproach>,
+    orientation: Orientation,
+    dock_delta: u8,
     systems: Vec<SystemInfo>,
 }
 
@@ -259,7 +270,19 @@ impl Game {
             market,
             rng: Rng::with_default_seed(),
             docked: false,
-            station_approach: None,
+            // Консольный старт: станция перед кораблём, поза проходит ISDK.
+            // Полёт (T07) ещё не подключён к командам, поэтому `dock` через
+            // `try_dock` на старте стыкуется, а тесты могут заменить подход.
+            station_approach: Some(StationApproach {
+                position: [0, 0, 100],
+                hostile: false,
+            }),
+            orientation: Orientation {
+                nose: [0, 0, -24576],
+                roof: [24576, 0, 0],
+                side: [-24576, 0, 0],
+            },
+            dock_delta: 8,
             systems,
         })
     }
@@ -303,17 +326,44 @@ impl Game {
         self.station_approach = approach;
     }
 
-    /// Попытка стыковки: проверки `ISDK` (`check_docking`) и исход `MA62`.
-    ///
-    /// `Docked` выставляет флаг `DOCKED` (через [`Game::dock`]), а `MinorDamage`
-    /// и `Death` флаг не трогают: модели щитов и разрушения корабля пока нет.
-    /// Тихий отказ гейта близости (`MA65`, `outcome == None`) означает, что
-    /// стыковаться не с чем, и тоже даёт [`DockError::NoStation`].
+    /// Текущая ориентация корабля (для команд `dock`).
+    #[must_use]
+    pub fn orientation(&self) -> &Orientation {
+        &self.orientation
+    }
+    /// Задать ориентацию корабля.
+    pub fn set_orientation(&mut self, orientation: Orientation) {
+        self.orientation = orientation;
+    }
+    /// `DELTA` для команды `dock` (скорость при подходе).
+    #[must_use]
+    pub fn dock_delta(&self) -> u8 {
+        self.dock_delta
+    }
+    /// Задать `DELTA` для команды `dock`.
+    pub fn set_dock_delta(&mut self, delta: u8) {
+        self.dock_delta = delta;
+    }
+    /// Вылет со станции: сбрасывает флаг `DOCKED`. Возвращает `true`, если был пристыкован.
+    pub fn launch(&mut self) -> bool {
+        if self.docked {
+            self.docked = false;
+            true
+        } else {
+            false
+        }
+    }
+    /// Попытка стыковки: проверки `ISDK` и исход `MA62`.
+    /// Тихий отказ гейта близости (`MA65`, `outcome == None`) даёт
+    /// [`DockError::NotInRange`], а не `NoStation`.
     pub fn try_dock(
         &mut self,
         orientation: &Orientation,
         delta: u8,
     ) -> Result<DockOutcome, DockError> {
+        if self.docked {
+            return Err(DockError::AlreadyDocked);
+        }
         let station = self.station_approach.as_ref().ok_or(DockError::NoStation)?;
         let report = check_docking(station, orientation, delta);
         match report.outcome {
@@ -322,7 +372,7 @@ impl Game {
                 Ok(DockOutcome::Docked)
             }
             Some(outcome) => Ok(outcome),
-            None => Err(DockError::NoStation),
+            None => Err(DockError::NotInRange),
         }
     }
 
@@ -402,6 +452,9 @@ impl Game {
     /// координаты командира становятся координатами цели, рынок пересоздаётся
     /// одним `DORND`, а юридический статус уменьшается вдвое (`SOLAR`).
     pub fn jump(&mut self, target: u8) -> Result<JumpOutcome, JumpError> {
+        if self.docked {
+            return Err(JumpError::Docked);
+        }
         let (from, origin_x, origin_y) = {
             let origin = self.current_system();
             (origin.number, origin.x, origin.y)

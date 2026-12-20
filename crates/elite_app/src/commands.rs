@@ -7,6 +7,7 @@
 use std::fmt;
 use std::path::PathBuf;
 
+use elite_core::docking::DockOutcome;
 use elite_core::market::{transaction_total, TradeError, ITEMS, ITEM_COUNT};
 
 use crate::game::{credits_text, system_label, Game};
@@ -37,8 +38,10 @@ pub enum Command {
     Missile,
     /// Лазер (заглушка T08).
     Fire,
-    /// Стыковка со станцией (T08).
+    /// Стыковка со станцией (T09-B/T10-A).
     Dock,
+    /// Вылет со станции.
+    Launch,
     /// Ремонт (заглушка T08).
     Repair,
     /// Справка.
@@ -154,6 +157,7 @@ pub fn parse(line: &str) -> Result<Command, CommandError> {
         "missile" => Ok(Command::Missile),
         "fire" => Ok(Command::Fire),
         "dock" => Ok(Command::Dock),
+        "launch" => Ok(Command::Launch),
         "repair" => Ok(Command::Repair),
         other => Err(CommandError::Unknown(other.to_string())),
     }
@@ -250,8 +254,30 @@ pub fn execute(game: &mut Game, command: &Command) -> CommandOutcome {
             Err(error) => CommandOutcome::print(format!("Ошибка загрузки: {error}")),
         },
         Command::Dock => {
-            game.dock();
-            CommandOutcome::print("DOCKED".to_string())
+            let orientation = *game.orientation();
+            match game.try_dock(&orientation, game.dock_delta()) {
+                Ok(DockOutcome::Docked) => CommandOutcome::print("DOCKED".to_string()),
+                Ok(DockOutcome::MinorDamage {
+                    damage,
+                    delta_after,
+                }) => CommandOutcome::print(format!(
+                    "Стыковка неудачна: малый урон {damage}, DELTA -> {delta_after}."
+                )),
+                Ok(DockOutcome::Death) => {
+                    CommandOutcome::print("Стыковка неудачна: корабль разрушен.".to_string())
+                }
+                Err(error) => CommandOutcome::print(format!("Стыковка невозможна: {error}.")),
+            }
+        }
+        Command::Launch => {
+            if game.launch() {
+                CommandOutcome::print("Вылет со станции: свободный полёт.".to_string())
+            } else {
+                CommandOutcome::print("Не пристыкован: вылет невозможен.".to_string())
+            }
+        }
+        Command::Fire if game.docked() => {
+            CommandOutcome::print("DOCKED: огонь запрещён.".to_string())
         }
         Command::Ecm | Command::Missile | Command::Fire | Command::Repair => {
             CommandOutcome::print("not available in this build".to_string())
@@ -275,7 +301,8 @@ pub fn help_text() -> String {
   ecm                 ECM (заглушка T08)
   missile             пуск ракеты (заглушка T08)
   fire                лазер (заглушка T08)
-  dock                стыковка (DOCKED)
+  dock                стыковка через проверки ISDK (DOCKED)
+  launch              вылет со станции
   repair              ремонт (заглушка T08)
   help                эта справка
   quit                выход"
