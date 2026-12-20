@@ -26,7 +26,8 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use elite_core::commander::Commander;
+use elite_core::combat::{CombatState, EcmError, Enemy, FireError, HitOutcome, MISSILE_DAMAGE};
+use elite_core::commander::{Commander, EQUIP_ECM, LASER_FRONT};
 use elite_core::docking::{check_docking, DockOutcome, StationApproach};
 use elite_core::flight::Orientation;
 use elite_core::market::{Market, TradeError, Wallet, ITEMS};
@@ -218,6 +219,20 @@ impl std::error::Error for SaveFileError {
     }
 }
 
+/// Результат выстрела: урон, энергия после и исход попадания (если цель есть).
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub struct FireReport {
+    pub damage: u8,
+    pub energy_after: u8,
+    pub hit: Option<HitOutcome>,
+}
+
+/// Отказ пуска ракеты.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum MissileError {
+    NoMissiles,
+}
+
 /// Игра вертикального среза: один командир, одна текущая система и её рынок.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Game {
@@ -226,6 +241,8 @@ pub struct Game {
     market: Market,
     rng: Rng,
     docked: bool,
+    combat: CombatState,
+    enemy: Option<Enemy>,
     station_approach: Option<StationApproach>,
     orientation: Orientation,
     dock_delta: u8,
@@ -270,6 +287,8 @@ impl Game {
             market,
             rng: Rng::with_default_seed(),
             docked: false,
+            combat: CombatState::new_full(),
+            enemy: None,
             // Консольный старт: станция перед кораблём, поза проходит ISDK.
             // Полёт (T07) ещё не подключён к командам, поэтому `dock` через
             // `try_dock` на старте стыкуется, а тесты могут заменить подход.
@@ -324,6 +343,68 @@ impl Game {
     /// Задать данные станции для проверок `ISDK` (или сбросить их).
     pub fn set_station_approach(&mut self, approach: Option<StationApproach>) {
         self.station_approach = approach;
+    }
+
+    /// Состояние боя своего корабля (энергия, щиты, корпус, ECM).
+    #[must_use]
+    pub fn combat(&self) -> &CombatState {
+        &self.combat
+    }
+
+    /// Текущий противник, если задан.
+    #[must_use]
+    pub fn enemy(&self) -> Option<&Enemy> {
+        self.enemy.as_ref()
+    }
+
+    /// Задать/убрать противника (сцены боя, тесты).
+    pub fn set_enemy(&mut self, enemy: Option<Enemy>) {
+        self.enemy = enemy;
+    }
+
+    /// Выстрел передним лазером по противнику (если есть). Оба интерфейса
+    /// (stdin и голос) попадают сюда только через `commands::execute`.
+    pub fn fire(&mut self) -> Result<FireReport, FireError> {
+        let power = self.commander.lasers[LASER_FRONT];
+        let shot = self.combat.fire(power)?;
+        let hit = match self.enemy.as_mut() {
+            Some(enemy) => Some(enemy.combat.apply_hit(shot.damage)),
+            None => None,
+        };
+        Ok(FireReport {
+            damage: shot.damage,
+            energy_after: shot.energy_after,
+            hit,
+        })
+    }
+
+    /// Ракета по противнику: списывает одну ракету, урон `MISSILE_DAMAGE`.
+    pub fn launch_missile(&mut self) -> Result<HitOutcome, MissileError> {
+        if self.commander.missiles == 0 {
+            return Err(MissileError::NoMissiles);
+        }
+        self.commander.missiles -= 1;
+        match self.enemy.as_mut() {
+            Some(enemy) => Ok(enemy.combat.missile_hit(MISSILE_DAMAGE)),
+            None => Ok(HitOutcome::ShieldAbsorbed { shield_after: 0 }),
+        }
+    }
+
+    /// ECM: требует оборудование (бит `EQUIP_ECM`) и энергию.
+    pub fn activate_ecm(&mut self) -> Result<(), EcmError> {
+        if self.commander.equipment & (1 << EQUIP_ECM) == 0 {
+            return Err(EcmError::NoEquipment);
+        }
+        self.combat.activate_ecm()
+    }
+
+    /// Ремонт только в `DOCKED`: восстанавливает энергию, щиты и корпус.
+    pub fn repair(&mut self) -> bool {
+        if !self.docked {
+            return false;
+        }
+        self.combat.repair();
+        true
     }
 
     /// Текущая ориентация корабля (для команд `dock`).

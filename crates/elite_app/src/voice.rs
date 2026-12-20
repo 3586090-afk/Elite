@@ -91,6 +91,7 @@ pub fn normalize_phrase(line: &str) -> Option<&'static str> {
         "missile" | "launch missile" | "fire missile" | "missile launch" => Some("missile"),
         "fire" | "open fire" | "laser" | "fire laser" => Some("fire"),
         "dock" | "docking" => Some("dock"),
+        "launch" | "take off" | "undock" => Some("launch"),
         "hyperspace" | "jump" | "hyperjump" => Some("jump"),
         "repair" | "repair ship" => Some("repair"),
         "market" => Some("market"),

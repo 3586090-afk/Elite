@@ -211,7 +211,7 @@ fn dock_flag_status_and_jump_reset() {
 
     // ECM в этом срезе — заглушка, но стыковку она не снимает.
     let ecm = execute(&mut game, &parse("ecm").expect("parse ecm"));
-    assert_eq!(ecm.text, "not available in this build");
+    assert_eq!(ecm.text, "ECM не установлен."); // T10-A: реальный ECM, а не заглушка
     assert!(game.docked(), "заглушка ECM не снимает стыковку");
 
     // В DOCKED прыжок запрещён (T10-A): сначала вылет.

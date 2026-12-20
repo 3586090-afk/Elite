@@ -334,3 +334,9 @@ lib; CLI `elite_app --dock [scenario]` — 11 сценарных строк ви
 - `DockError::NotInRange` / `AlreadyDocked`, `Game::launch()`, `JumpError::Docked`.
 - Команда `dock` идёт через `Game::try_dock` с хранимыми ориентацией и `DELTA`; `fire` в `DOCKED` запрещён.
 - `cargo test --workspace` — exit 0; `cargo fmt --check` и `cargo clippy --all-targets --all-features -- -D warnings` — exit 0.
+
+
+## T10-A бой-ядро (локально проверено)
+
+- `crates/elite_core/src/combat.rs`: энергия/щиты/корпус (байты), лазеры по `LASER_*`, ракеты, ECM, `ai_action`. Только `commands::execute` — голос и stdin идут одним путём.
+- `cargo test --workspace` — 177 passed; fmt/clippy — exit 0.

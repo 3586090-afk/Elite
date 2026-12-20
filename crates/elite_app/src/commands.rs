@@ -279,8 +279,51 @@ pub fn execute(game: &mut Game, command: &Command) -> CommandOutcome {
         Command::Fire if game.docked() => {
             CommandOutcome::print("DOCKED: огонь запрещён.".to_string())
         }
-        Command::Ecm | Command::Missile | Command::Fire | Command::Repair => {
-            CommandOutcome::print("not available in this build".to_string())
+        Command::Fire => match game.fire() {
+            Ok(report) => CommandOutcome::print(format!(
+                "Выстрел: урон {}, энергия {}. Попадание: {:?}.",
+                report.damage, report.energy_after, report.hit
+            )),
+            Err(elite_core::combat::FireError::NoLaser) => {
+                CommandOutcome::print("Передний лазер не установлен.".to_string())
+            }
+            Err(elite_core::combat::FireError::NoEnergy { energy, needed }) => {
+                CommandOutcome::print(format!("Недостаточно энергии: {energy} < {needed}."))
+            }
+            Err(elite_core::combat::FireError::Destroyed) => {
+                CommandOutcome::print("Корабль разрушен.".to_string())
+            }
+        },
+        Command::Missile => match game.launch_missile() {
+            Ok(hit) => CommandOutcome::print(format!(
+                "Ракета: ракеты {}, результат {:?}.",
+                game.commander().missiles,
+                hit
+            )),
+            Err(crate::game::MissileError::NoMissiles) => {
+                CommandOutcome::print("Ракет не осталось.".to_string())
+            }
+        },
+        Command::Ecm => match game.activate_ecm() {
+            Ok(()) => CommandOutcome::print("ECM включён.".to_string()),
+            Err(elite_core::combat::EcmError::NoEquipment) => {
+                CommandOutcome::print("ECM не установлен.".to_string())
+            }
+            Err(elite_core::combat::EcmError::NoEnergy { energy, needed }) => {
+                CommandOutcome::print(format!("Недостаточно энергии: {energy} < {needed}."))
+            }
+            Err(elite_core::combat::EcmError::Destroyed) => {
+                CommandOutcome::print("Корабль разрушен.".to_string())
+            }
+        },
+        Command::Repair => {
+            if game.repair() {
+                CommandOutcome::print(
+                    "Ремонт выполнен: энергия, щиты и корпус восстановлены.".to_string(),
+                )
+            } else {
+                CommandOutcome::print("Ремонт возможен только в DOCKED.".to_string())
+            }
         }
     }
 }
