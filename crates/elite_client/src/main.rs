@@ -178,8 +178,13 @@ fn state() -> &'static Mutex<State> {
             Some("en") => Lang::En,
             _ => Lang::Ru,
         };
+        let mut game = Game::new();
+        game.set_station_approach(Some(elite_core::docking::StationApproach {
+            position: [60, 30, 320],
+            hostile: false,
+        }));
         Mutex::new(State {
-            game: Game::new(),
+            game,
             flight: FlightState::new_front(),
             scene: 0,
             stars,
@@ -194,6 +199,11 @@ fn state() -> &'static Mutex<State> {
             },
         })
     })
+}
+
+fn sync_flight(s: &mut State) {
+    s.game.set_orientation(s.flight.orientation);
+    s.game.set_dock_delta(s.flight.speed);
 }
 
 fn do_command(cmd: &str) {
@@ -262,6 +272,45 @@ fn button_labels(lang: Lang) -> [(&'static str, u32, &'static str); 23] {
     }
 }
 
+fn create_flight_buttons(hwnd: Hwnd, inst: Hinst) {
+    let class = wide("BUTTON");
+    let labels: [(&str, u32); 12] = [
+        ("Pitch+", 200),
+        ("Pitch-", 201),
+        ("Roll L", 202),
+        ("Roll R", 203),
+        ("Thr+", 204),
+        ("Thr-", 205),
+        ("Stop", 206),
+        ("Align", 207),
+        ("Stn Near", 208),
+        ("Stn Far", 209),
+        ("Stn Center", 210),
+        ("Stn Align", 211),
+    ];
+    let mut y = 8;
+    for (label, id) in labels {
+        let title = wide(label);
+        unsafe {
+            CreateWindowExW(
+                0,
+                class.as_ptr(),
+                title.as_ptr(),
+                WS_CHILD | WS_VISIBLE | WS_BORDER,
+                VIEW_W - PANEL_W + 180,
+                y,
+                150,
+                32,
+                hwnd,
+                id as *mut c_void,
+                inst,
+                std::ptr::null_mut(),
+            );
+        }
+        y += 38;
+    }
+}
+
 fn create_buttons(hwnd: Hwnd, inst: Hinst) {
     let class = wide("BUTTON");
     let mut y = 8;
@@ -292,6 +341,7 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
         WM_CREATE => {
             let inst = unsafe { GetModuleHandleW(std::ptr::null()) };
             create_buttons(hwnd, inst);
+            create_flight_buttons(hwnd, inst);
             unsafe {
                 SetTimer(hwnd, 1, 120, 0);
             }
@@ -310,6 +360,62 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
         WM_SIZE => 0,
         WM_COMMAND => {
             let id = (wp & 0xFFFF) as u32;
+            if (200..=211).contains(&id) {
+                let mut s = state().lock().unwrap();
+                match id {
+                    200 => s.flight.tick(0, 48, 0),
+                    201 => s.flight.tick(0, -48, 0),
+                    202 => s.flight.tick(-40, 0, 0),
+                    203 => s.flight.tick(40, 0, 0),
+                    204 => s.flight.tick(0, 0, 20),
+                    205 => s.flight.tick(0, 0, -20),
+                    206 => {
+                        s.flight.speed = 0;
+                    }
+                    207 => {
+                        s.flight = FlightState::new_front();
+                    }
+                    208 | 209 => {
+                        if let Some(a) = s.game.station_approach().copied() {
+                            let z = if id == 208 {
+                                (a.position[2] - 20).max(20)
+                            } else {
+                                (a.position[2] + 20).min(400)
+                            };
+                            s.game.set_station_approach(Some(
+                                elite_core::docking::StationApproach {
+                                    position: [a.position[0], a.position[1], z],
+                                    hostile: a.hostile,
+                                },
+                            ));
+                            s.last = format!("station range {}", z);
+                        }
+                    }
+                    210 => {
+                        if let Some(a) = s.game.station_approach().copied() {
+                            s.game.set_station_approach(Some(
+                                elite_core::docking::StationApproach {
+                                    position: [0, 0, a.position[2]],
+                                    hostile: a.hostile,
+                                },
+                            ));
+                            s.last = "station centered".to_string();
+                        }
+                    }
+                    211 => {
+                        s.flight = FlightState::new_front();
+                        s.flight.speed = 0;
+                        s.last = "aligned to station".to_string();
+                    }
+                    _ => {}
+                }
+                sync_flight(&mut s);
+                drop(s);
+                unsafe {
+                    InvalidateRect(hwnd, std::ptr::null(), 1);
+                }
+                return 0;
+            }
             if id == 122 {
                 let mut s = state().lock().unwrap();
                 s.lang = if s.lang == Lang::Ru {
@@ -439,12 +545,23 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wp: Wparam, lp: Lparam) -> Lre
                 },
                 _ => {}
             }
+            sync_flight(&mut s);
             unsafe {
                 InvalidateRect(hwnd, std::ptr::null(), 1);
             }
             0
         }
-        WM_TIMER => 0, // no forced redraw: avoids flicker; redraw only on input/resize
+        WM_TIMER => {
+            let mut s = state().lock().unwrap();
+            if s.flight.speed > 0 && !s.game.docked() {
+                s.flight.advance();
+                drop(s);
+                unsafe {
+                    InvalidateRect(hwnd, std::ptr::null(), 1);
+                }
+            }
+            0
+        } // no forced redraw: avoids flicker; redraw only on input/resize
         WM_PAINT => {
             paint(hwnd);
             0
@@ -525,37 +642,106 @@ fn paint(hwnd: Hwnd) {
                 LineTo(hdc, ox + line.x2 * sx, oy + line.y2 * sy);
             }
         }
-        let hud = Rect {
+        // Cockpit panel: instrument bars + flight/station readouts.
+        let panel = Rect {
             left: 0,
-            top: rc.bottom - 140,
+            top: rc.bottom - 230,
             right: rc.right - PANEL_W,
             bottom: rc.bottom,
         };
-        FillRect(hdc, &hud, black);
+        FillRect(hdc, &panel, black);
+        // panel border
+        MoveToEx(hdc, 0, panel.top, std::ptr::null_mut());
+        LineTo(hdc, panel.right, panel.top);
+        MoveToEx(hdc, panel.right - 1, panel.top, std::ptr::null_mut());
+        LineTo(hdc, panel.right - 1, panel.bottom);
         SetTextColor(hdc, 0x00FF00);
         SetBkColor(hdc, 0x000000);
         let s = state().lock().unwrap();
-        let mut y = rc.bottom - 135;
-        let mut lines = vec![
-            s.game.instruments_text(),
-            s.last.clone(),
+        let green = CreateSolidBrush(0x00FF00);
+        let draw_text = |hdc: Hdc, x: i32, y: i32, txt: &str| {
+            let w = wide(txt);
+            TextOutW(hdc, x, y, w.as_ptr(), (w.len() - 1) as i32);
+        };
+        let bar = |hdc: Hdc, x: i32, y: i32, label: &str, value: i32, max: i32| {
+            draw_text(hdc, x, y, label);
+            let bw = 260;
+            MoveToEx(hdc, x + 130, y + 3, std::ptr::null_mut());
+            LineTo(hdc, x + 130 + bw, y + 3);
+            LineTo(hdc, x + 130 + bw, y + 13);
+            LineTo(hdc, x + 130, y + 13);
+            LineTo(hdc, x + 130, y + 3);
+            if max > 0 && value > 0 {
+                let fill = Rect {
+                    left: x + 131,
+                    top: y + 4,
+                    right: x + 131 + bw * value / max,
+                    bottom: y + 12,
+                };
+                FillRect(hdc, &fill, green);
+            }
+            draw_text(hdc, x + 400, y, &format!("{value}/{max}"));
+        };
+        let c = s.game.combat();
+        let mut by = panel.top + 8;
+        draw_text(hdc, 10, by, "COCKPIT");
+        by += 20;
+        bar(hdc, 10, by, "ENERGY", i32::from(c.energy), 255);
+        by += 20;
+        bar(hdc, 10, by, "SHIELD", i32::from(c.shield), 255);
+        by += 20;
+        bar(hdc, 10, by, "HULL", i32::from(c.hull), 255);
+        by += 20;
+        bar(hdc, 10, by, "SPEED", i32::from(s.flight.speed), 32);
+        by += 20;
+        bar(hdc, 10, by, "FUEL", i32::from(s.game.commander().fuel), 70);
+        by += 20;
+        let stn = s.game.station_approach().map(|a| a.position);
+        let [sx, sy, sz] = stn.unwrap_or([0, 0, 0]);
+        let texts = [
             format!(
-                "flight speed {}, pos {:?}  scene {scene}",
-                s.flight.speed, s.flight.position
+                "missiles {}  ECM {}  {}",
+                s.game.commander().missiles,
+                c.ecm_ticks,
+                if s.game.docked() {
+                    "DOCKED"
+                } else {
+                    "FREE FLIGHT"
+                }
             ),
+            format!(
+                "pos {:?}  nose {:?}  scene {scene}",
+                s.flight.position, s.flight.orientation.nose
+            ),
+            format!("station x={sx} y={sy} range={sz}  (dock: range<128, centered, aligned, slow)"),
+            format!(
+                "system {}  cash {} Cr  cargo {}/{}t",
+                s.game.current_system_number(),
+                s.game.commander().cash_tenths / 10,
+                s.game.commander().cargo.total_tonnes(),
+                s.game.commander().cargo.capacity()
+            ),
+            s.last.clone(),
             format!(
                 "trade item {}  jump idx {}  equip bit {}",
                 s.trade_item, s.jump_idx, s.equip_idx
             ),
         ];
-        lines.extend(s.game.status_text().lines().take(2).map(|l| l.to_string()));
-        for line in lines {
-            for chunk in line.lines() {
-                let w = wide(chunk);
-                TextOutW(hdc, 10, y, w.as_ptr(), (w.len() - 1) as i32);
-                y += 18;
-            }
+        for line in texts {
+            draw_text(hdc, 10, by, &line);
+            by += 18;
         }
+        if let Some([px, py, pz]) = stn {
+            // station marker in the viewport, offset by lateral position
+            let cx = rc.right / 2 + px * 3;
+            let cy = rc.bottom / 2 - 120 + py * 3;
+            let r = (3000 / (pz.abs() + 1)).clamp(4, 80);
+            MoveToEx(hdc, cx - r, cy, std::ptr::null_mut());
+            LineTo(hdc, cx + r, cy);
+            MoveToEx(hdc, cx, cy - r, std::ptr::null_mut());
+            LineTo(hdc, cx, cy + r);
+        }
+        DeleteObject(green);
         DeleteObject(pen);
         DeleteObject(black);
         EndPaint(hwnd, &ps);
